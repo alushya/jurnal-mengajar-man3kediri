@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    /* Typography */
+    --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Primary Colors (M3K-ONE Green) */
+    --color-primary-700: #176B45;
+    --color-primary-600: #218456;
+    --color-primary-500: #2D9A68;
+    --color-primary-100: #E8F3EC;
+    --color-primary-50: #F3F8F5;
+
+    /* Accent Gold (Portal / Login Identity) */
+    --color-gold-500: #F2C655;
+    --color-gold-400: #F6CE69;
+    --color-gold-600: #E5B641;
+
+    /* Neutral Colors */
+    --color-neutral-950: #17231D;
+    --color-neutral-800: #34443A;
+    --color-neutral-600: #66756C;
+    --color-neutral-400: #A7B1AA;
+    --color-neutral-200: #E2E8E3;
+    --color-neutral-100: #F1F4F2;
+
+    /* Semantic Colors */
+    --color-success: #218653;
+    --color-warning: #D99A28;
+    --color-error: #D94C4C;
+    --color-info: #347FC4;
+
+    /* Surfaces */
+    --color-surface-main: #F6F8F7;
+    --color-surface-card: #FFFFFF;
+
+    /* Layout Tokens */
+    --spacing-sidebar: 248px;
+    --spacing-topbar: 72px;
+
+    /* Border Radius */
+    --radius-card: 12px;
+    --radius-control: 8px;
+}
