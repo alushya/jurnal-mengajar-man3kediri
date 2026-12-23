@@ -1,3 +1,4 @@
+
 @extends('layouts.guru', ['activeMenu' => 'dashboard'])
 
 @section('title', 'Dashboard Guru')
@@ -61,7 +62,16 @@
     .activity__dot { width: 8px; height: 8px; margin-top: 6px; flex-shrink: 0; border-radius: 9999px; background: var(--color-success); }
     .activity__dot--info { background: var(--color-info); }
 
-    @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bottom { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) {
+        .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .bottom { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+        .scan { flex-wrap: wrap; }
+        .scan .btn { width: 100%; }
+        .chips { flex-wrap: wrap; }
+    }
 @endpush
 
 @section('content')
@@ -73,11 +83,13 @@
             ['jam' => 'Jam 5–6', 'waktu' => '10.15–11.45', 'mapel' => 'Informatika', 'kelas' => 'XI A', 'ruang' => 'Ruang 201', 'kbm' => 'Belum Dimulai', 'mulai' => null, 'jurnal' => 'Belum Tersedia', 'aksi' => null],
             ['jam' => 'Jam 7–8', 'waktu' => '12.30–14.00', 'mapel' => 'Informatika', 'kelas' => 'XI B', 'ruang' => 'Ruang 202', 'kbm' => 'Izin Disetujui', 'mulai' => null, 'jurnal' => 'Belum Tersedia', 'aksi' => null],
         ];
+
         $hitung = collect($jadwal);
         $menunggu = $hitung->where('jurnal', 'Menunggu Jurnal');
         $berikutnya = $hitung->firstWhere('kbm', 'Belum Dimulai');
         $hariIni = now('Asia/Jakarta')->locale('id')->translatedFormat('l, j F Y');
         $namaSapaan = \Illuminate\Support\Str::before(auth()->user()->nama_pengguna, ',');
+
         $stats = [
             ['Jadwal Hari Ini', $hitung->count(), 'Sesi mengajar terjadwal', 'primary', '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'],
             ['KBM Selesai', $hitung->where('kbm', 'Selesai')->count(), 'Sesi telah berakhir', 'success', '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'],
@@ -86,38 +98,79 @@
         ];
     @endphp
 
+    {{-- HEADER DASHBOARD --}}
     <section class="page-header">
         <div>
             <h1 class="page-title">Dashboard</h1>
             <p class="welcome">Selamat Datang, {{ $namaSapaan }}!</p>
             <p class="page-subtitle">Pantau jadwal mengajar dan aktivitas pembelajaran Anda hari ini.</p>
         </div>
+
         <div class="chips">
             <span class="chip">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 2v4"/>
+                    <path d="M16 2v4"/>
+                    <rect width="18" height="18" x="3" y="4" rx="2"/>
+                    <path d="M3 10h18"/>
+                </svg>
                 {{ $hariIni }}
             </span>
-            <span class="chip chip--active"><span class="chip__dot" aria-hidden="true"></span>Semester Ganjil 2026/2027</span>
+
+            <span class="chip chip--active">
+                <span class="chip__dot" aria-hidden="true"></span>
+                Semester Ganjil 2026/2027
+            </span>
         </div>
     </section>
 
+    {{-- SCAN QR CODE --}}
     <section class="card scan">
         <span class="scan__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="5" height="5" x="3" y="3" rx="1"/>
+                <rect width="5" height="5" x="16" y="3" rx="1"/>
+                <rect width="5" height="5" x="3" y="16" rx="1"/>
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+                <path d="M21 21v.01"/>
+                <path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+                <path d="M3 12h.01"/>
+                <path d="M12 3h.01"/>
+                <path d="M12 16v.01"/>
+                <path d="M16 12h1"/>
+                <path d="M21 12v.01"/>
+                <path d="M12 21v-1"/>
+            </svg>
         </span>
+
         <div class="scan__text">
             <h2 class="scan__title">Mulai Kegiatan Belajar Mengajar</h2>
-            <p class="scan__desc">Pindai QR Code yang tersedia di ruang kelas untuk memulai KBM sesuai jadwal mengajar Anda.</p>
+
+            <p class="scan__desc">
+                Pindai QR Code yang tersedia di ruang kelas untuk memulai KBM sesuai jadwal mengajar Anda.
+            </p>
+
             @if ($berikutnya)
-                <p class="scan__next">Jadwal berikutnya: {{ $berikutnya['mapel'] }} — Kelas {{ $berikutnya['kelas'] }} ({{ $berikutnya['ruang'] }}) • {{ $berikutnya['waktu'] }} WIB</p>
+                <p class="scan__next">
+                    Jadwal berikutnya: {{ $berikutnya['mapel'] }} — Kelas {{ $berikutnya['kelas'] }} ({{ $berikutnya['ruang'] }}) • {{ $berikutnya['waktu'] }} WIB
+                </p>
             @endif
         </div>
-        <button type="button" class="btn btn--primary" data-soon="Fitur Scan QR Code">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+
+        {{-- Tombol menuju halaman Scan QR --}}
+        <a href="{{ route('guru.scan-qr') }}" class="btn btn--primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <path d="M7 12h10"/>
+            </svg>
             Scan QR Code
-        </button>
+        </a>
     </section>
 
+    {{-- STATISTIK --}}
     <section class="stats">
         @foreach ($stats as [$label, $nilai, $catatan, $warna, $ikon])
             <div class="card stat">
@@ -126,6 +179,7 @@
                     <p class="stat__value">{{ $nilai }}</p>
                     <p class="stat__note">{{ $catatan }}</p>
                 </div>
+
                 <span class="stat__icon tone-{{ $warna }}" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $ikon !!}</svg>
                 </span>
@@ -133,21 +187,32 @@
         @endforeach
     </section>
 
+    {{-- JADWAL MENGAJAR --}}
     <section class="card panel">
         <div class="panel__head">
             <div>
                 <h2 class="panel__title">Jadwal Mengajar Hari Ini</h2>
                 <p class="panel__desc">Pindai QR Code ruang kelas untuk memulai KBM sesuai jadwal aktif Anda.</p>
             </div>
+
             <span class="panel__count">{{ count($jadwal) }} jadwal mengajar</span>
         </div>
+
         <div class="table-scroll">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Jam Pelajaran</th><th>Waktu</th><th>Mata Pelajaran</th><th>Kelas</th><th>Ruang Kelas</th><th>Status KBM</th><th>Status Jurnal</th><th class="right">Aksi</th>
+                        <th>Jam Pelajaran</th>
+                        <th>Waktu</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Kelas</th>
+                        <th>Ruang Kelas</th>
+                        <th>Status KBM</th>
+                        <th>Status Jurnal</th>
+                        <th class="right">Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach ($jadwal as $j)
                         <tr>
@@ -156,16 +221,28 @@
                             <td class="strong">{{ $j['mapel'] }}</td>
                             <td>{{ $j['kelas'] }}</td>
                             <td>{{ $j['ruang'] }}</td>
+
                             <td>
-                                <x-status-badge :status="$j['kbm']" :dot="true" />
-                                @if ($j['mulai']) <span class="sub">Mulai: {{ $j['mulai'] }}</span> @endif
+                                <x-status-badge :status="$j['kbm']" :dot="true"/>
+
+                                @if ($j['mulai'])
+                                    <span class="sub">Mulai: {{ $j['mulai'] }}</span>
+                                @endif
                             </td>
-                            <td><x-status-badge :status="$j['jurnal']" /></td>
+
+                            <td>
+                                <x-status-badge :status="$j['jurnal']"/>
+                            </td>
+
                             <td class="right">
                                 @if ($j['aksi'] === 'isi')
-                                    <button type="button" class="btn btn--primary btn--sm" data-soon="Halaman Isi Jurnal">Isi Jurnal</button>
+                                    <button type="button" class="btn btn--primary btn--sm" data-soon="Halaman Isi Jurnal">
+                                        Isi Jurnal
+                                    </button>
                                 @elseif ($j['aksi'] === 'presensi')
-                                    <button type="button" class="btn btn--outline btn--sm" data-soon="Halaman Presensi Siswa">Lihat Presensi</button>
+                                    <button type="button" class="btn btn--outline btn--sm" data-soon="Halaman Presensi Siswa">
+                                        Lihat Presensi
+                                    </button>
                                 @else
                                     —
                                 @endif
@@ -177,22 +254,32 @@
         </div>
     </section>
 
+    {{-- PENGINGAT DAN AKTIVITAS --}}
     <div class="bottom">
+
         <section class="card panel">
             <div class="panel__head">
                 <h2 class="panel__title">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                    </svg>
                     Pengingat Jurnal
                 </h2>
-                <x-status-badge :status="$menunggu->count() . ' menunggu'" tone="warning" />
+
+                <x-status-badge :status="$menunggu->count() . ' menunggu'" tone="warning"/>
             </div>
+
             @foreach ($menunggu as $j)
                 <div class="reminder">
                     <div>
                         <p class="item-title">{{ $j['mapel'] }} — Kelas {{ $j['kelas'] }}</p>
                         <p class="item-meta">{{ $hariIni }} • {{ $j['jam'] }} ({{ $j['waktu'] }})</p>
                     </div>
-                    <button type="button" class="btn btn--primary btn--sm" data-soon="Halaman Isi Jurnal">Isi Jurnal</button>
+
+                    <button type="button" class="btn btn--primary btn--sm" data-soon="Halaman Isi Jurnal">
+                        Isi Jurnal
+                    </button>
                 </div>
             @endforeach
         </section>
@@ -200,15 +287,41 @@
         <section class="card panel">
             <div class="panel__head">
                 <h2 class="panel__title">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M12 7v5l4 2"/>
+                    </svg>
                     Aktivitas Terakhir
                 </h2>
             </div>
+
             <ul class="activity">
-                <li><span class="activity__dot"></span><div><p class="item-title">KBM Informatika kelas X A selesai.</p><p class="item-meta">Hari ini, 08.30 WIB</p></div></li>
-                <li><span class="activity__dot activity__dot--info"></span><div><p class="item-title">Presensi siswa kelas X B berhasil dicatat.</p><p class="item-meta">Hari ini, 08.35 WIB</p></div></li>
-                <li><span class="activity__dot"></span><div><p class="item-title">Jurnal Mengajar Informatika kelas XI A berhasil dikirim.</p><p class="item-meta">Kemarin, 14.10 WIB</p></div></li>
+                <li>
+                    <span class="activity__dot"></span>
+                    <div>
+                        <p class="item-title">KBM Informatika kelas X A selesai.</p>
+                        <p class="item-meta">Hari ini, 08.30 WIB</p>
+                    </div>
+                </li>
+
+                <li>
+                    <span class="activity__dot activity__dot--info"></span>
+                    <div>
+                        <p class="item-title">Presensi siswa kelas X B berhasil dicatat.</p>
+                        <p class="item-meta">Hari ini, 08.35 WIB</p>
+                    </div>
+                </li>
+
+                <li>
+                    <span class="activity__dot"></span>
+                    <div>
+                        <p class="item-title">Jurnal Mengajar Informatika kelas XI A berhasil dikirim.</p>
+                        <p class="item-meta">Kemarin, 14.10 WIB</p>
+                    </div>
+                </li>
             </ul>
         </section>
+
     </div>
 @endsection

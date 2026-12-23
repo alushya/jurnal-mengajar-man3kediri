@@ -91,9 +91,19 @@ Route::middleware(['auth', 'role:Guru'])
     ->prefix('guru')
     ->name('guru.')
     ->group(function () {
+
         Route::get('/dashboard', function () {
             return view('guru.dashboard');
         })->name('dashboard');
+
+        Route::get('/scan-qr', function () {
+            return view('guru.scan-qr');
+        })->name('scan-qr');
+
+        Route::get('/presensi-siswa', function () {
+            return view('guru.presensi-siswa');
+        })->name('presensi-siswa');
+
     });
 
 // Halaman Guru Piket
