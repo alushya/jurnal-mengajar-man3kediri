@@ -100,9 +100,25 @@ Route::middleware(['auth', 'role:Guru'])
             return view('guru.scan-qr');
         })->name('scan-qr');
 
+        Route::get('/jadwal-mengajar', function () {
+            return view('guru.jadwal-mengajar');
+        })->name('jadwal-mengajar');
+
         Route::get('/presensi-siswa', function () {
             return view('guru.presensi-siswa');
         })->name('presensi-siswa');
+
+        Route::get('/jurnal-mengajar', function () {
+            return view('guru.jurnal-mengajar');
+        })->name('jurnal-mengajar');
+
+        Route::get('/pengajuan-izin', function () {
+            return view('guru.pengajuan-izin');
+        })->name('pengajuan-izin');
+
+        Route::get('/catatan-evaluasi', function () {
+            return view('guru.catatan-evaluasi');
+        })->name('catatan-evaluasi');
 
     });
 

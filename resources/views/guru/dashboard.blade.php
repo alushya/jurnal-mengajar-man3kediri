@@ -236,13 +236,15 @@
 
                             <td class="right">
                                 @if ($j['aksi'] === 'isi')
-                                    <button type="button" class="btn btn--primary btn--sm" data-soon="Halaman Isi Jurnal">
+                                    <a href="{{ route('guru.jurnal-mengajar') }}"
+                                    class="btn btn--primary btn--sm">
                                         Isi Jurnal
-                                    </button>
+                                    </a>
                                 @elseif ($j['aksi'] === 'presensi')
-                                    <button type="button" class="btn btn--outline btn--sm" data-soon="Halaman Presensi Siswa">
+                                    <a href="{{ route('guru.presensi-siswa') }}"
+                                    class="btn btn--outline btn--sm">
                                         Lihat Presensi
-                                    </button>
+                                    </a>
                                 @else
                                     —
                                 @endif
@@ -277,9 +279,10 @@
                         <p class="item-meta">{{ $hariIni }} • {{ $j['jam'] }} ({{ $j['waktu'] }})</p>
                     </div>
 
-                    <button type="button" class="btn btn--primary btn--sm" data-soon="Halaman Isi Jurnal">
+                    <a href="{{ route('guru.jurnal-mengajar') }}"
+                    class="btn btn--primary btn--sm">
                         Isi Jurnal
-                    </button>
+                    </a>
                 </div>
             @endforeach
         </section>

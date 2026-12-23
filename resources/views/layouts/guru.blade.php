@@ -873,8 +873,21 @@
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
                         <span>Dashboard</span>
                     </a>
-                    <a href="#" class="nav-item" data-soon="Halaman Jadwal Mengajar">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                    <a href="{{ route('guru.jadwal-mengajar') }}"
+                    class="nav-item {{ $activeMenu === 'jadwal' ? 'nav-item--active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M8 2v4"/>
+                            <path d="M16 2v4"/>
+                            <rect width="18" height="18" x="3" y="4" rx="2"/>
+                            <path d="M3 10h18"/>
+                        </svg>
                         <span>Jadwal Mengajar</span>
                     </a>
                     <a href="{{ route('guru.presensi-siswa') }}"
@@ -894,15 +907,18 @@
                         </svg>
                         <span>Presensi Siswa</span>
                     </a>
-                    <a href="#" class="nav-item" data-soon="Halaman Jurnal Mengajar">
+                    <a href="{{ route('guru.jurnal-mengajar') }}"
+                        class="nav-item {{ $activeMenu === 'jurnal' ? 'nav-item--active' : '' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
                         <span>Jurnal Mengajar</span>
                     </a>
-                    <a href="#" class="nav-item" data-soon="Halaman Pengajuan Izin">
+                    <a href="{{ route('guru.pengajuan-izin') }}"
+                        class="nav-item {{ $activeMenu === 'izin' ? 'nav-item--active' : '' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
                         <span>Pengajuan Izin</span>
                     </a>
-                    <a href="#" class="nav-item" data-soon="Halaman Catatan Evaluasi">
+                    <a href="{{ route('guru.catatan-evaluasi') }}"
+                        class="nav-item {{ $activeMenu === 'evaluasi' ? 'nav-item--active' : '' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         <span>Catatan Evaluasi</span>
                     </a>
