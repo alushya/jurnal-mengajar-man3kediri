@@ -127,9 +127,22 @@ Route::middleware(['auth', 'role:Guru Piket'])
     ->prefix('guru-piket')
     ->name('guru-piket.')
     ->group(function () {
+
+        // Dashboard Guru Piket
         Route::get('/dashboard', function () {
-            return 'Dashboard Guru Piket';
+            return view('guru-piket.dashboard');
         })->name('dashboard');
+
+        // Informasi Guru Izin
+        Route::get('/informasi-guru-izin', function () {
+            return view('guru-piket.informasi-guru-izin');
+        })->name('informasi-guru-izin');
+
+        // Jadwal Kelas Terdampak
+        Route::get('/jadwal-kelas-terdampak', function () {
+            return view('guru-piket.jadwal-kelas-terdampak');
+        })->name('jadwal-kelas-terdampak');
+
     });
 
 // Halaman khusus Wali Kelas
