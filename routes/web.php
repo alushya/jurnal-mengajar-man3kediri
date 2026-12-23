@@ -92,7 +92,7 @@ Route::middleware(['auth', 'role:Guru'])
     ->name('guru.')
     ->group(function () {
         Route::get('/dashboard', function () {
-            return 'Dashboard Guru';
+            return view('guru.dashboard');
         })->name('dashboard');
     });
 
