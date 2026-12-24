@@ -780,7 +780,30 @@
         ];
 
         $kelasOptions = collect($journals)->pluck('kelas')->unique()->sort()->values();
-        $first = $journals[0];
+        $first = $journals[0] ?? [
+            'id' => null,
+            'status' => 'Menunggu Jurnal',
+            'timestamp_label' => 'Belum ada jurnal',
+            'semester' => '-',
+            'tahun_ajaran' => '-',
+            'hari_tanggal' => '-',
+            'guru' => '-',
+            'kelas' => '-',
+            'jam_pelajaran' => '-',
+            'mapel' => '-',
+            'cp' => [],
+            'tp' => [],
+            'materi_pokok' => '',
+            'asesmen' => '',
+            'kegiatan' => '',
+            'model' => [],
+            'dpl' => [],
+            'panca_cinta' => [],
+            'presensi_rekap' => ['total' => 0, 'hadir' => 0, 'sakit' => 0, 'izin' => 0, 'alpa' => 0],
+            'presensi_list' => [],
+            'refleksi' => '',
+            'evaluasi' => [],
+        ];
         $adminDisplayName = (auth()->user()?->nama_pengguna ?: 'Drs. H. M. Ridwan') . ' (Admin Sekolah)';
     @endphp
 
@@ -839,7 +862,7 @@
             <h2 id="daftar-jurnal-heading" class="card-title">Daftar Jurnal Mengajar</h2>
             <div class="card-actions">
                 <span class="count-label" id="jm-count">Menampilkan {{ count($journals) }} jurnal</span>
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Jurnal Mengajar">
+                <button type="button" id="jm-export" class="btn btn--outline-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -908,6 +931,7 @@
                             data-periode="{{ $j['periode_label'] }}"
                             data-kelas="{{ $j['kelas'] }}"
                             data-status="{{ $j['status'] }}"
+                            data-tanggal="2026-12-23"
                         >
                             <td class="cell-time">{{ $j['tanggal_short'] }}</td>
                             <td class="cell-strong">{{ $j['guru'] }}</td>
@@ -938,13 +962,12 @@
             <div class="page-size">
                 <span>Tampilkan</span>
                 <span class="page-size__box">10</span>
-                <span>dari 18 jurnal</span>
+                <span id="jm-page-info">dari {{ count($journals) }} jurnal</span>
             </div>
-            <div class="pagination" aria-label="Navigasi halaman">
-                <button type="button" class="page-btn" data-soon="Halaman sebelumnya">Sebelumnya</button>
-                <button type="button" class="page-btn page-btn--active">1</button>
-                <button type="button" class="page-btn" data-soon="Halaman 2">2</button>
-                <button type="button" class="page-btn" data-soon="Halaman berikutnya">Berikutnya</button>
+            <div class="pagination" id="jm-pagination" aria-label="Navigasi halaman">
+                <button type="button" class="page-btn" data-page-prev disabled aria-label="Halaman sebelumnya">Sebelumnya</button>
+                <span id="jm-page-buttons" class="pagination" aria-live="polite"></span>
+                <button type="button" class="page-btn" data-page-next aria-label="Halaman berikutnya">Berikutnya</button>
             </div>
         </div>
     </section>
@@ -1162,30 +1185,163 @@
             const countLabel = document.getElementById('jm-count');
             const defaultDate = dateInput ? dateInput.value : '';
 
-            function applyFilter() {
+            const pageSize = 10;
+            let currentPage = 1;
+            let filteredRows = [];
+
+            const pageInfo = document.getElementById('jm-page-info');
+            const pageButtons = document.getElementById('jm-page-buttons');
+            const prevButton = document.querySelector('[data-page-prev]');
+            const nextButton = document.querySelector('[data-page-next]');
+
+            function renderPagination() {
+                const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const startIndex = (currentPage - 1) * pageSize;
+                const endIndex = Math.min(startIndex + pageSize, filteredRows.length);
+
+                tbody.querySelectorAll('tr[data-id]').forEach(function (row) {
+                    row.style.display = 'none';
+                });
+
+                filteredRows.slice(startIndex, endIndex).forEach(function (row) {
+                    row.style.display = '';
+                });
+
+                if (pageInfo) {
+                    pageInfo.textContent = filteredRows.length
+                        ? 'Menampilkan ' + (startIndex + 1) + '–' + endIndex + ' dari ' + filteredRows.length + ' jurnal'
+                        : '0 jurnal';
+                }
+
+                if (prevButton) prevButton.disabled = currentPage <= 1 || filteredRows.length === 0;
+                if (nextButton) nextButton.disabled = currentPage >= totalPages || filteredRows.length === 0;
+
+                if (pageButtons) {
+                    pageButtons.innerHTML = '';
+                    for (let page = 1; page <= totalPages; page++) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'page-btn' + (page === currentPage ? ' page-btn--active' : '');
+                        button.textContent = String(page);
+                        button.setAttribute('aria-label', 'Halaman ' + page);
+                        if (page === currentPage) button.setAttribute('aria-current', 'page');
+                        button.addEventListener('click', function () {
+                            currentPage = page;
+                            renderPagination();
+                        });
+                        pageButtons.appendChild(button);
+                    }
+                }
+            }
+
+            function applyFilter(resetPage) {
                 if (!tbody) return;
+
                 const q = (searchInput?.value || '').trim().toLowerCase();
+                const tanggal = dateInput?.value || '';
                 const periode = periodeSelect?.value || '';
                 const kelas = kelasSelect?.value || '';
                 const status = statusSelect?.value || '';
-                const rows = tbody.querySelectorAll('tr[data-id]');
-                let visible = 0;
+                const rows = Array.from(tbody.querySelectorAll('tr[data-id]'));
 
-                rows.forEach(function (row) {
-                    const matchQ = !q || row.dataset.search.includes(q);
+                filteredRows = rows.filter(function (row) {
+                    const matchQ = !q || (row.dataset.search || '').includes(q);
+                    const matchTanggal = !tanggal || row.dataset.tanggal === tanggal;
                     const matchPeriode = !periode || row.dataset.periode === periode;
                     const matchKelas = !kelas || row.dataset.kelas === kelas;
                     const matchStatus = !status || row.dataset.status === status;
-                    const show = matchQ && matchPeriode && matchKelas && matchStatus;
-                    row.style.display = show ? '' : 'none';
-                    if (show) visible++;
+                    return matchQ && matchTanggal && matchPeriode && matchKelas && matchStatus;
                 });
 
-                if (emptyRow) emptyRow.style.display = visible === 0 ? '' : 'none';
-                if (countLabel) countLabel.textContent = 'Menampilkan ' + visible + ' jurnal';
+                if (resetPage !== false) currentPage = 1;
+                if (emptyRow) emptyRow.style.display = filteredRows.length === 0 ? '' : 'none';
+                if (countLabel) countLabel.textContent = 'Menampilkan ' + filteredRows.length + ' jurnal';
+                renderPagination();
             }
 
-            [searchInput, periodeSelect, kelasSelect, statusSelect].forEach(function (el) {
+            if (prevButton) {
+                prevButton.addEventListener('click', function () {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderPagination();
+                    }
+                });
+            }
+
+            if (nextButton) {
+                nextButton.addEventListener('click', function () {
+                    const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderPagination();
+                    }
+                });
+            }
+
+            // Export seluruh jurnal yang sesuai dengan filter aktif (bukan hanya halaman saat ini).
+            const exportButton = document.getElementById('jm-export');
+
+            if (exportButton) {
+                exportButton.addEventListener('click', function () {
+                    const rows = filteredRows;
+
+                    if (!rows.length) {
+                        alert('Tidak ada jurnal mengajar yang sesuai untuk diekspor.');
+                        return;
+                    }
+
+                    const headers = [
+                        'Tanggal',
+                        'Guru',
+                        'Kelas',
+                        'Mata Pelajaran',
+                        'Materi Pokok',
+                        'Waktu Pengisian',
+                        'Status'
+                    ];
+
+                    const data = rows.map(function (row) {
+                        return Array.from(row.querySelectorAll('td'))
+                            .slice(0, 7)
+                            .map(function (cell) {
+                                return cell.innerText.trim().replace(/\s+/g, ' ');
+                            });
+                    });
+
+                    function escapeCsv(value) {
+                        return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                    }
+
+                    const csvContent = [
+                        headers.map(escapeCsv).join(';'),
+                        ...data.map(function (row) {
+                            return row.map(escapeCsv).join(';');
+                        })
+                    ].join('\r\n');
+
+                    const blob = new Blob(
+                        ['\uFEFF' + csvContent],
+                        { type: 'text/csv;charset=utf-8;' }
+                    );
+
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'Jurnal_Mengajar.csv';
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    window.setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                });
+            }
+
+            [searchInput, dateInput, periodeSelect, kelasSelect, statusSelect].forEach(function (el) {
                 if (!el) return;
                 el.addEventListener('input', applyFilter);
                 el.addEventListener('change', applyFilter);
@@ -1201,6 +1357,8 @@
                     applyFilter();
                 });
             }
+
+            applyFilter();
 
             function renderList(elId, items) {
                 const ul = document.getElementById(elId);
@@ -1351,7 +1509,19 @@
 
             document.querySelectorAll('[data-select-journal]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    selectJournal(Number(btn.dataset.selectJournal), true);
+                    const id = Number(btn.dataset.selectJournal);
+                    const row = btn.closest('tr[data-id]');
+                    if (row && !filteredRows.includes(row)) {
+                        // If the selected row is hidden by filters, do not silently change the detail.
+                        window.showToast('Jurnal ini tidak termasuk dalam hasil filter aktif.');
+                        return;
+                    }
+                    const index = filteredRows.indexOf(row);
+                    if (index >= 0) {
+                        currentPage = Math.floor(index / pageSize) + 1;
+                        renderPagination();
+                    }
+                    selectJournal(id, true);
                 });
             });
 

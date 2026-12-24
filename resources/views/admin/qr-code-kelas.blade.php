@@ -61,6 +61,7 @@
     .page-btn:hover { background: var(--color-neutral-100); }
     .page-btn--active { background: var(--color-primary-700); border-color: var(--color-primary-700); color: #FFFFFF; font-weight: 600; }
     .page-btn--active:hover { background: #135A3A; }
+    .page-btn:disabled { opacity: .45; cursor: not-allowed; background: var(--color-neutral-100); }
 
     /* QR Preview Card inside Modal */
     .qr-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px; border-radius: 12px; background: #F6F8F7; border: 1px solid #E5ECE7; text-align: center; }
@@ -125,7 +126,7 @@
             </div>
 
             <div class="card-actions">
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel QR Code Kelas">
+                <button type="button" class="btn btn--outline-primary" id="qr-export-excel">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -220,14 +221,10 @@
         <div class="table-footer">
             <div class="page-size">
                 <span>Tampilkan</span>
-                <span class="page-size__box">10</span>
+                <span class="page-size__box">5</span>
                 <span id="qr-footer-total">dari {{ count($qrList) }} kelas</span>
             </div>
-            <div class="pagination" aria-label="Navigasi halaman">
-                <button type="button" class="page-btn" data-soon="Halaman sebelumnya">Sebelumnya</button>
-                <button type="button" class="page-btn page-btn--active">1</button>
-                <button type="button" class="page-btn" data-soon="Halaman berikutnya">Berikutnya</button>
-            </div>
+            <div class="pagination" id="qr-pagination" aria-label="Navigasi halaman"></div>
         </div>
     </section>
 
@@ -305,9 +302,23 @@
     <script>
         (function () {
             const qrList = @json($qrList);
-            let seq = 5;
+            const existingSequences = qrList
+                .map(item => Number(String(item.kode || '').match(/(\d+)$/)?.[1] || 0))
+                .filter(Number.isFinite);
+            let seq = Math.max(0, ...existingSequences) + 1;
             let activeViewItem = null;
             let pendingRegenId = null;
+            let currentPage = 1;
+            const pageSize = 5;
+
+            function notify(message) {
+                if (typeof window.showToast === 'function') window.showToast(message);
+                else console.info(message);
+            }
+
+            function todayLabel() {
+                return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            }
 
             const searchInput = document.getElementById('qr-search');
             const tingkatSelect = document.getElementById('qr-tingkat');
@@ -392,25 +403,153 @@
             function updateChips(filteredCount) {
                 const aktif = qrList.filter(q => q.status === 'Aktif').length;
                 const belum = qrList.filter(q => q.status !== 'Aktif').length;
-                document.getElementById('chip-total').textContent = 'Total Kelas: ' + qrList.length;
-                document.getElementById('chip-aktif').textContent = 'QR Code Aktif: ' + aktif;
-                document.getElementById('chip-belum').textContent = 'Belum Tersedia: ' + belum;
-                document.getElementById('qr-count').textContent = 'Menampilkan ' + filteredCount + ' kelas';
-                document.getElementById('qr-footer-total').textContent = 'dari ' + qrList.length + ' kelas';
+                const totalEl = document.getElementById('chip-total');
+                const aktifEl = document.getElementById('chip-aktif');
+                const belumEl = document.getElementById('chip-belum');
+                const countEl = document.getElementById('qr-count');
+                const footerEl = document.getElementById('qr-footer-total');
+                if (totalEl) totalEl.textContent = 'Total Kelas: ' + qrList.length;
+                if (aktifEl) aktifEl.textContent = 'QR Code Aktif: ' + aktif;
+                if (belumEl) belumEl.textContent = 'Belum Tersedia: ' + belum;
+                if (countEl) countEl.textContent = 'Menampilkan ' + filteredCount + ' kelas';
+                if (footerEl) footerEl.textContent = 'dari ' + filteredCount + ' kelas';
             }
 
-            function renderTable() {
+            function renderPagination(totalItems) {
+                const pagination = document.getElementById('qr-pagination');
+                if (!pagination) return;
+                const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+                currentPage = Math.min(Math.max(1, currentPage), totalPages);
+                pagination.innerHTML = '';
+
+                const previous = document.createElement('button');
+                previous.type = 'button';
+                previous.className = 'page-btn';
+                previous.textContent = 'Sebelumnya';
+                previous.disabled = currentPage === 1;
+                previous.addEventListener('click', () => {
+                    if (currentPage > 1) { currentPage--; renderTable(); }
+                });
+                pagination.appendChild(previous);
+
+                for (let page = 1; page <= totalPages; page++) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'page-btn' + (page === currentPage ? ' page-btn--active' : '');
+                    button.textContent = String(page);
+                    button.setAttribute('aria-label', 'Halaman ' + page);
+                    button.setAttribute('aria-current', page === currentPage ? 'page' : 'false');
+                    button.addEventListener('click', () => { currentPage = page; renderTable(); });
+                    pagination.appendChild(button);
+                }
+
+                const next = document.createElement('button');
+                next.type = 'button';
+                next.className = 'page-btn';
+                next.textContent = 'Berikutnya';
+                next.disabled = currentPage === totalPages;
+                next.addEventListener('click', () => {
+                    if (currentPage < totalPages) { currentPage++; renderTable(); }
+                });
+                pagination.appendChild(next);
+            }
+
+            function downloadQr(item) {
+                if (!item || item.status !== 'Aktif' || !item.kode) {
+                    notify('QR Code belum tersedia untuk kelas ini.');
+                    return;
+                }
+
+                try {
+                    const svg = buildPreviewSvg(item.kode);
+                    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                    svg.setAttribute('width', '840');
+                    svg.setAttribute('height', '840');
+                    svg.setAttribute('viewBox', '0 0 21 21');
+
+                    const source = new XMLSerializer().serializeToString(svg);
+                    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const safeClass = String(item.kelas || 'kelas').replace(/[^a-z0-9_-]+/gi, '-');
+                    const safeCode = String(item.kode || 'qr').replace(/[^a-z0-9_-]+/gi, '-');
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'QR-' + safeClass + '-' + safeCode + '.svg';
+                    link.style.display = 'none';
+                    link.setAttribute('aria-hidden', 'true');
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    // Jangan revoke URL langsung setelah click; beberapa browser baru
+                    // mulai memproses unduhan setelah event click selesai.
+                    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+                    notify('Unduhan QR sedang diproses.');
+                } catch (error) {
+                    console.error('Gagal mengunduh QR Code:', error);
+                    notify('Unduhan gagal. Coba gunakan browser lain atau izinkan unduhan.');
+                }
+            }
+
+            function getFilteredQrList() {
                 const qText = (searchInput?.value || '').trim().toLowerCase();
                 const tingkat = tingkatSelect?.value || '';
                 const status = statusSelect?.value || '';
 
-                const filtered = qrList.filter(item => {
-                    const hay = (item.kelas + ' ' + item.ruang + ' ' + item.kode).toLowerCase();
+                return qrList.filter(item => {
+                    const hay = [item.kelas, item.ruang, item.kode].map(value => String(value || '')).join(' ').toLowerCase();
                     return (!qText || hay.includes(qText))
                         && (!tingkat || item.tingkat === tingkat)
                         && (!status || item.status === status);
                 });
+            }
 
+            function exportExcel() {
+                const rows = getFilteredQrList();
+                if (!rows.length) {
+                    notify('Tidak ada data QR Code untuk diunduh.');
+                    return;
+                }
+
+                const columns = [
+                    ['No', (_, index) => index + 1],
+                    ['Nama Kelas', item => item.kelas],
+                    ['Tingkat', item => item.tingkat],
+                    ['Ruang Kelas', item => item.ruang],
+                    ['QR Code ID', item => item.kode || '-'],
+                    ['Status', item => item.status],
+                    ['Tanggal Dibuat', item => item.dibuat || '-']
+                ];
+                const escapeCsv = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                const csv = [
+                    columns.map(column => escapeCsv(column[0])).join(';'),
+                    ...rows.map((item, index) => columns.map(column => escapeCsv(column[1](item, index))).join(';'))
+                ].join('\r\n');
+
+                // BOM UTF-8 membantu Excel membaca karakter Indonesia dengan benar.
+                const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                const date = new Date().toISOString().slice(0, 10);
+                link.href = url;
+                link.download = 'data-qr-code-kelas-' + date + '.csv';
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+                notify('Data QR Code berhasil disiapkan untuk Excel.');
+            }
+
+            function renderTable() {
+                const filtered = getFilteredQrList();
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                currentPage = Math.min(currentPage, totalPages);
+                const startIndex = (currentPage - 1) * pageSize;
+                const pagedItems = filtered.slice(startIndex, startIndex + pageSize);
+
+                if (!tbody) return;
                 tbody.innerHTML = '';
                 if (!filtered.length) {
                     const tr = document.createElement('tr'); tr.className = 'empty-row';
@@ -418,9 +557,9 @@
                     td.textContent = 'Tidak ada data QR Code kelas yang sesuai dengan filter.';
                     tr.appendChild(td); tbody.appendChild(tr);
                 } else {
-                    filtered.forEach((item, idx) => {
+                    pagedItems.forEach((item, idx) => {
                         const tr = document.createElement('tr'); tr.dataset.id = item.id;
-                        const tdNo = document.createElement('td'); tdNo.textContent = idx + 1;
+                        const tdNo = document.createElement('td'); tdNo.textContent = startIndex + idx + 1;
                         const tdKls = document.createElement('td'); tdKls.className = 'cell-strong'; tdKls.textContent = item.kelas;
                         const tdTk = document.createElement('td'); tdTk.textContent = item.tingkat;
                         const tdRu = document.createElement('td'); tdRu.textContent = item.ruang;
@@ -434,9 +573,9 @@
                             const bView = document.createElement('button'); bView.type = 'button'; bView.className = 'btn btn--outline btn--sm'; bView.textContent = 'Lihat QR';
                             bView.addEventListener('click', () => openView(item.id));
                             const bDown = document.createElement('button'); bDown.type = 'button'; bDown.className = 'btn btn--outline btn--sm'; bDown.textContent = 'Unduh QR';
-                            bDown.addEventListener('click', () => window.showToast('Simulasi: mengunduh QR ' + item.kode + '.'));
+                            bDown.addEventListener('click', () => downloadQr(item));
                             const bPrint = document.createElement('button'); bPrint.type = 'button'; bPrint.className = 'btn btn--soft btn--sm'; bPrint.textContent = 'Cetak';
-                            bPrint.addEventListener('click', () => window.showToast('Simulasi: menyiapkan cetak QR ' + item.kelas + '.'));
+                            bPrint.addEventListener('click', () => notify('Simulasi: menyiapkan cetak QR ' + item.kelas + '.'));
                             const bReg = document.createElement('button'); bReg.type = 'button'; bReg.className = 'btn btn--warning-soft btn--sm'; bReg.textContent = 'Regenerasi';
                             bReg.addEventListener('click', () => openRegen(item.id));
                             wrap.append(bView, bDown, bPrint, bReg);
@@ -453,6 +592,7 @@
                 }
 
                 updateChips(filtered.length);
+                renderPagination(filtered.length);
             }
 
             function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
@@ -461,25 +601,29 @@
                 const item = qrList.find(i => i.id === id); if (!item) return;
                 activeViewItem = item;
                 const container = document.getElementById('qr-svg-container');
+                if (!container) return;
                 container.innerHTML = '';
                 container.appendChild(buildPreviewSvg(item.kode));
-                document.getElementById('vq-kelas').textContent = 'Kelas ' + item.kelas;
-                document.getElementById('vq-detail').textContent = item.ruang + ' · ' + item.kode;
-                document.getElementById('view-modal').classList.add('is-open');
+                const kelasEl = document.getElementById('vq-kelas');
+                const detailEl = document.getElementById('vq-detail');
+                if (kelasEl) kelasEl.textContent = 'Kelas ' + item.kelas;
+                if (detailEl) detailEl.textContent = item.ruang + ' · ' + item.kode;
+                document.getElementById('view-modal')?.classList.add('is-open');
             }
 
             function createQrFor(id) {
                 const item = qrList.find(i => i.id === id); if (!item) return;
                 item.kode = genCode(item.kelas);
                 item.status = 'Aktif';
-                item.dibuat = '23 Desember 2026';
+                item.dibuat = todayLabel();
                 renderTable();
-                window.showToast('Simulasi: QR Code ' + item.kode + ' berhasil dibuat untuk kelas ' + item.kelas + '.');
+                notify('Simulasi: QR Code ' + item.kode + ' berhasil dibuat untuk kelas ' + item.kelas + '.');
             }
 
             function openCreateModal() {
                 const sel = document.getElementById('cr-select');
                 const missing = qrList.filter(i => i.status !== 'Aktif');
+                if (!sel) return;
                 sel.innerHTML = '';
                 if (!missing.length) {
                     const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Semua kelas sudah memiliki QR Code aktif';
@@ -492,24 +636,25 @@
                     const optAll = document.createElement('option'); optAll.value = 'ALL'; optAll.textContent = 'Buat untuk semua kelas yang belum tersedia (' + missing.length + ')';
                     sel.appendChild(optAll);
                 }
-                document.getElementById('create-modal').classList.add('is-open');
+                document.getElementById('create-modal')?.classList.add('is-open');
             }
 
             function openRegen(id) {
                 const item = qrList.find(i => i.id === id); if (!item) return;
                 pendingRegenId = id;
-                document.getElementById('rg-desc').textContent = 'QR Code lama (' + item.kode + ') untuk kelas ' + item.kelas + ' akan diganti dengan kode baru. Pastikan hasil cetak lama segera diperbarui di ruang kelas.';
-                document.getElementById('regen-modal').classList.add('is-open');
+                const description = document.getElementById('rg-desc');
+                if (description) description.textContent = 'QR Code lama (' + item.kode + ') untuk kelas ' + item.kelas + ' akan diganti dengan kode baru. Pastikan hasil cetak lama segera diperbarui di ruang kelas.';
+                document.getElementById('regen-modal')?.classList.add('is-open');
             }
 
             document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => openView(Number(b.dataset.view))));
             document.querySelectorAll('[data-download]').forEach(b => b.addEventListener('click', () => {
                 const item = qrList.find(i => i.id === Number(b.dataset.download));
-                window.showToast('Simulasi: mengunduh QR ' + (item ? item.kode : '') + '.');
+                downloadQr(item);
             }));
             document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => {
                 const item = qrList.find(i => i.id === Number(b.dataset.print));
-                window.showToast('Simulasi: menyiapkan cetak QR ' + (item ? item.kelas : '') + '.');
+                notify('Simulasi: menyiapkan cetak QR ' + (item ? item.kelas : '') + '.');
             }));
             document.querySelectorAll('[data-regen]').forEach(b => b.addEventListener('click', () => openRegen(Number(b.dataset.regen))));
             document.querySelectorAll('[data-create]').forEach(b => b.addEventListener('click', () => createQrFor(Number(b.dataset.create))));
@@ -520,10 +665,10 @@
                 if (!val) { closeModal('create-modal'); return; }
                 if (val === 'ALL') {
                     qrList.filter(i => i.status !== 'Aktif').forEach(i => {
-                        i.kode = genCode(i.kelas); i.status = 'Aktif'; i.dibuat = '23 Desember 2026';
+                        i.kode = genCode(i.kelas); i.status = 'Aktif'; i.dibuat = todayLabel();
                     });
                     renderTable();
-                    window.showToast('Simulasi: QR Code berhasil dibuat untuk semua kelas.');
+                    notify('Simulasi: QR Code berhasil dibuat untuk semua kelas.');
                 } else {
                     createQrFor(Number(val));
                 }
@@ -534,19 +679,26 @@
                 const item = qrList.find(i => i.id === pendingRegenId);
                 if (item) {
                     item.kode = genCode(item.kelas);
-                    item.dibuat = '23 Desember 2026';
+                    item.dibuat = todayLabel();
                     renderTable();
-                    window.showToast('Simulasi: QR Code kelas ' + item.kelas + ' diperbarui menjadi ' + item.kode + '.');
+                    notify('Simulasi: QR Code kelas ' + item.kelas + ' diperbarui menjadi ' + item.kode + '.');
                 }
                 pendingRegenId = null;
                 closeModal('regen-modal');
             });
 
-            document.getElementById('vq-print')?.addEventListener('click', () => window.showToast('Simulasi: menyiapkan cetak QR ' + (activeViewItem ? activeViewItem.kelas : '') + '.'));
-            document.getElementById('vq-download')?.addEventListener('click', () => window.showToast('Simulasi: mengunduh QR ' + (activeViewItem ? activeViewItem.kode : '') + '.'));
+            document.getElementById('vq-print')?.addEventListener('click', () => notify('Simulasi: menyiapkan cetak QR ' + (activeViewItem ? activeViewItem.kelas : '') + '.'));
+            document.getElementById('vq-download')?.addEventListener('click', () => downloadQr(activeViewItem));
 
-            [searchInput, tingkatSelect, statusSelect].forEach(el => { if (!el) return; el.addEventListener('input', renderTable); el.addEventListener('change', renderTable); });
-            resetBtn?.addEventListener('click', () => { searchInput.value = ''; tingkatSelect.value = ''; statusSelect.value = ''; renderTable(); });
+            [searchInput, tingkatSelect, statusSelect].forEach(el => { if (!el) return; el.addEventListener('input', () => { currentPage = 1; renderTable(); }); el.addEventListener('change', () => { currentPage = 1; renderTable(); }); });
+            document.getElementById('qr-export-excel')?.addEventListener('click', exportExcel);
+            resetBtn?.addEventListener('click', () => {
+                if (searchInput) searchInput.value = '';
+                if (tingkatSelect) tingkatSelect.value = '';
+                if (statusSelect) statusSelect.value = '';
+                currentPage = 1;
+                renderTable();
+            });
             document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
             ['view-modal', 'create-modal', 'regen-modal'].forEach(id => { const m = document.getElementById(id); m?.addEventListener('click', e => { if (e.target === m) closeModal(id); }); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('view-modal'); closeModal('create-modal'); closeModal('regen-modal'); } });

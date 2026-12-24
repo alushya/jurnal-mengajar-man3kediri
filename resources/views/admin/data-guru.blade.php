@@ -360,7 +360,7 @@
             </div>
 
             <div class="card-actions">
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Data Guru">
+                <button type="button" class="btn btn--outline-primary" id="btn-export-guru">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -457,9 +457,9 @@
                 <span id="dg-footer-total">dari {{ count($guruList) }} guru</span>
             </div>
             <div class="pagination" aria-label="Navigasi halaman">
-                <button type="button" class="page-btn" data-soon="Halaman sebelumnya">Sebelumnya</button>
+                <button type="button" class="page-btn" disabled aria-disabled="true">Sebelumnya</button>
                 <button type="button" class="page-btn page-btn--active">1</button>
-                <button type="button" class="page-btn" data-soon="Halaman berikutnya">Berikutnya</button>
+                <button type="button" class="page-btn" disabled aria-disabled="true">Berikutnya</button>
             </div>
         </div>
     </section>
@@ -521,7 +521,7 @@
                         </div>
                         <div class="form-field">
                             <label for="f-nip" class="form-label">NIP</label>
-                            <input id="f-nip" type="text" class="control" placeholder="18 digit NIP" required>
+                            <input id="f-nip" type="text" class="control" placeholder="18 digit NIP" inputmode="numeric" pattern="[0-9]{18}" maxlength="18" minlength="18" required>
                         </div>
                         <div class="form-field">
                             <label for="f-username" class="form-label">Username</label>
@@ -562,7 +562,7 @@
     <script>
         (function () {
             const guruList = @json($guruList);
-            let nextId = guruList.length + 1;
+            let nextId = guruList.reduce((max, guru) => Math.max(max, Number(guru.id) || 0), 0) + 1;
             let activeDetailId = null;
 
             const searchInput = document.getElementById('dg-search');
@@ -573,6 +573,61 @@
             const countLabel = document.getElementById('dg-count');
             const totalChip = document.getElementById('total-guru-chip');
             const footerTotal = document.getElementById('dg-footer-total');
+
+            function notify(message) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(message);
+                } else {
+                    window.alert(message);
+                }
+            }
+
+            // Export data sesuai hasil filter yang sedang aktif.
+            function getFilteredGuru() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                const mapel = mapelSelect?.value || '';
+                const status = statusSelect?.value || '';
+
+                return guruList.filter(function (g) {
+                    const hay = (g.nama + ' ' + g.nip + ' ' + g.username).toLowerCase();
+                    return (!q || hay.includes(q))
+                        && (!mapel || g.mapel === mapel)
+                        && (!status || g.status === status);
+                });
+            }
+
+            function exportGuruToCsv() {
+                const rows = getFilteredGuru();
+                if (!rows.length) {
+                    notify('Tidak ada data guru untuk diekspor.');
+                    return;
+                }
+
+                const headers = ['No', 'Nama Guru', 'NIP', 'Username', 'Mata Pelajaran', 'No. Telepon', 'Status Akun'];
+                const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                const lines = [
+                    headers.map(csvCell).join(';'),
+                    ...rows.map((g, index) => [
+                        index + 1, g.nama, g.nip, g.username, g.mapel, g.telepon || '-', g.status
+                    ].map(csvCell).join(';'))
+                ];
+
+                const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
+                    type: 'text/csv;charset=utf-8;'
+                });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'data-guru-' + new Date().toISOString().slice(0, 10) + '.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                notify(rows.length + ' data guru berhasil diekspor.');
+            }
+
+            document.getElementById('btn-export-guru')?.addEventListener('click', exportGuruToCsv);
+
 
             function makeBadge(status) {
                 const span = document.createElement('span');
@@ -586,6 +641,7 @@
             }
 
             function syncMapelOptions() {
+                if (!mapelSelect) return;
                 const current = mapelSelect.value;
                 const mapels = Array.from(new Set(guruList.map(g => g.mapel))).sort();
                 mapelSelect.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
@@ -599,17 +655,9 @@
             }
 
             function renderTable() {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const mapel = mapelSelect?.value || '';
-                const status = statusSelect?.value || '';
+                const filtered = getFilteredGuru();
 
-                const filtered = guruList.filter(function (g) {
-                    const hay = (g.nama + ' ' + g.nip + ' ' + g.username).toLowerCase();
-                    return (!q || hay.includes(q))
-                        && (!mapel || g.mapel === mapel)
-                        && (!status || g.status === status);
-                });
-
+                if (!tbody) return;
                 tbody.innerHTML = '';
 
                 if (!filtered.length) {
@@ -673,9 +721,9 @@
                     });
                 }
 
-                countLabel.textContent = 'Menampilkan ' + filtered.length + ' guru';
-                totalChip.textContent = 'Total Guru Terdaftar: ' + guruList.length;
-                footerTotal.textContent = 'dari ' + guruList.length + ' guru';
+                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' guru';
+                if (totalChip) totalChip.textContent = 'Total Guru Terdaftar: ' + guruList.length;
+                if (footerTotal) footerTotal.textContent = 'dari ' + guruList.length + ' guru';
             }
 
             function closeModal(id) {
@@ -694,7 +742,7 @@
                 const stWrap = document.getElementById('md-status');
                 stWrap.innerHTML = '';
                 stWrap.appendChild(makeBadge(g.status));
-                document.getElementById('detail-modal').classList.add('is-open');
+                document.getElementById('detail-modal')?.classList.add('is-open');
             }
 
             function openForm(id) {
@@ -720,7 +768,7 @@
                     document.getElementById('f-status').value = 'Aktif';
                 }
 
-                document.getElementById('form-modal').classList.add('is-open');
+                document.getElementById('form-modal')?.classList.add('is-open');
             }
 
             // Bind initial server-rendered buttons
@@ -749,13 +797,27 @@
                     status: document.getElementById('f-status').value,
                 };
 
+                const duplicateNip = guruList.some(item => item.nip === payload.nip && String(item.id) !== String(idVal));
+                const duplicateUsername = guruList.some(item => item.username.toLowerCase() === payload.username.toLowerCase() && String(item.id) !== String(idVal));
+
+                if (duplicateNip) {
+                    notify('NIP sudah digunakan oleh guru lain.');
+                    document.getElementById('f-nip')?.focus();
+                    return;
+                }
+                if (duplicateUsername) {
+                    notify('Username sudah digunakan oleh guru lain.');
+                    document.getElementById('f-username')?.focus();
+                    return;
+                }
+
                 if (idVal) {
                     const idx = guruList.findIndex(item => item.id === Number(idVal));
                     if (idx !== -1) guruList[idx] = { ...guruList[idx], ...payload };
-                    window.showToast('Simulasi: data guru berhasil diperbarui.');
+                    notify('Simulasi: data guru berhasil diperbarui.');
                 } else {
                     guruList.push({ id: nextId++, ...payload });
-                    window.showToast('Simulasi: guru baru berhasil ditambahkan.');
+                    notify('Simulasi: guru baru berhasil ditambahkan.');
                 }
 
                 syncMapelOptions();
@@ -770,9 +832,9 @@
             });
 
             resetBtn?.addEventListener('click', () => {
-                searchInput.value = '';
-                mapelSelect.value = '';
-                statusSelect.value = '';
+                if (searchInput) searchInput.value = '';
+                if (mapelSelect) mapelSelect.value = '';
+                if (statusSelect) statusSelect.value = '';
                 renderTable();
             });
 

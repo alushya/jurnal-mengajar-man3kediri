@@ -593,7 +593,14 @@
         $countMenunggu = collect($izinList)->where('status', 'Menunggu Persetujuan')->count();
         $countDisetujui = collect($izinList)->where('status', 'Disetujui')->count();
         $countDitolak = collect($izinList)->where('status', 'Ditolak')->count();
-        $first = $izinList[0];
+        $first = $izinList[0] ?? [
+            'id' => null, 'guru' => '-', 'nip' => '-', 'mapel' => '-',
+            'tgl_pengajuan' => '-', 'tgl_izin' => '-', 'tgl_izin_iso' => '',
+            'jadwal_ringkas' => '-', 'jam_pelajaran' => '-', 'kelas' => '-',
+            'waktu' => '-', 'alasan_ringkas' => '-', 'alasan_detail' => '-',
+            'dokumen' => '-', 'tugas' => '-', 'status' => 'Menunggu Persetujuan',
+            'waktu_keputusan' => null,
+        ];
     @endphp
 
     {{-- Header Halaman --}}
@@ -658,7 +665,7 @@
             <h2 id="daftar-izin-heading" class="card-title">Daftar Pengajuan Izin</h2>
             <div class="card-actions">
                 <span class="count-label" id="pi-count">Menampilkan {{ count($izinList) }} pengajuan</span>
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Pengajuan Izin">
+                <button type="button" id="pi-export" class="btn btn--outline-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -936,6 +943,13 @@
     <script>
         (function () {
             const izinList = @json($izinList);
+            const showToast = function (message) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(message);
+                } else {
+                    window.alert(message);
+                }
+            };
             let selectedId = izinList.length ? izinList[0].id : null;
             let pendingDecision = null;
 
@@ -967,9 +981,12 @@
                 const menunggu = izinList.filter(i => i.status === 'Menunggu Persetujuan').length;
                 const disetujui = izinList.filter(i => i.status === 'Disetujui').length;
                 const ditolak = izinList.filter(i => i.status === 'Ditolak').length;
-                document.getElementById('stat-menunggu').textContent = menunggu;
-                document.getElementById('stat-disetujui').textContent = disetujui;
-                document.getElementById('stat-ditolak').textContent = ditolak;
+                const elMenunggu = document.getElementById('stat-menunggu');
+                const elDisetujui = document.getElementById('stat-disetujui');
+                const elDitolak = document.getElementById('stat-ditolak');
+                if (elMenunggu) elMenunggu.textContent = menunggu;
+                if (elDisetujui) elDisetujui.textContent = disetujui;
+                if (elDitolak) elDitolak.textContent = ditolak;
             }
 
             function applyFilter() {
@@ -978,6 +995,7 @@
                 const start = startInput?.value || '';
                 const end = endInput?.value || '';
                 const status = statusSelect?.value || '';
+                const invalidRange = !!(start && end && start > end);
                 const rows = tbody.querySelectorAll('tr[data-id]');
                 let visible = 0;
 
@@ -986,13 +1004,79 @@
                     const matchStart = !start || row.dataset.date >= start;
                     const matchEnd = !end || row.dataset.date <= end;
                     const matchStatus = !status || row.dataset.status === status;
-                    const show = matchQ && matchStart && matchEnd && matchStatus;
+                    const show = !invalidRange && matchQ && matchStart && matchEnd && matchStatus;
                     row.style.display = show ? '' : 'none';
                     if (show) visible++;
                 });
 
                 if (emptyRow) emptyRow.style.display = visible === 0 ? '' : 'none';
                 if (countLabel) countLabel.textContent = 'Menampilkan ' + visible + ' pengajuan';
+            }
+
+            // Export data pengajuan sesuai filter yang sedang digunakan.
+            function getFilteredIzin() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                const start = startInput?.value || '';
+                const end = endInput?.value || '';
+                const status = statusSelect?.value || '';
+
+                if (start && end && start > end) return [];
+                return izinList.filter(function (item) {
+                    const searchable = [item.guru, item.alasan_ringkas, item.alasan_detail, item.jadwal_ringkas]
+                        .join(' ').toLowerCase();
+                    const date = item.tgl_izin_iso || '';
+                    return (!q || searchable.includes(q))
+                        && (!start || date >= start)
+                        && (!end || date <= end)
+                        && (!status || item.status === status);
+                });
+            }
+
+            function csvCell(value) {
+                let text = String(value ?? '').replace(/"/g, '""');
+                // Mencegah isi CSV dibaca sebagai formula oleh aplikasi spreadsheet.
+                if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
+                return '"' + text + '"';
+            }
+
+            const exportBtn = document.getElementById('pi-export');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', function () {
+                    const data = getFilteredIzin();
+                    if (!data.length) {
+                        showToast('Tidak ada pengajuan izin yang dapat diekspor.');
+                        return;
+                    }
+
+                    const headers = [
+                        'No.', 'Nama Guru', 'NIP', 'Tanggal Pengajuan', 'Tanggal Izin',
+                        'Jadwal Terdampak', 'Jam Pelajaran', 'Kelas', 'Mata Pelajaran',
+                        'Waktu', 'Alasan Izin', 'Detail Alasan', 'Dokumen Pendukung',
+                        'Tugas Pengganti', 'Status', 'Waktu Keputusan'
+                    ];
+                    const rows = data.map(function (item, index) {
+                        return [
+                            index + 1, item.guru, item.nip, item.tgl_pengajuan, item.tgl_izin,
+                            item.jadwal_ringkas, item.jam_pelajaran, item.kelas, item.mapel,
+                            item.waktu, item.alasan_ringkas, item.alasan_detail, item.dokumen,
+                            item.tugas, item.status, item.waktu_keputusan || '-'
+                        ];
+                    });
+
+                    const csv = [headers, ...rows]
+                        .map(row => row.map(csvCell).join(';'))
+                        .join('\r\n');
+                    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'Pengajuan_Izin_Guru.csv';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    window.setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+                    showToast(data.length + ' pengajuan izin berhasil diekspor.');
+                });
             }
 
             [searchInput, startInput, endInput, statusSelect].forEach(function (el) {
@@ -1012,9 +1096,9 @@
             }
 
             function selectIzin(id, shouldScroll) {
-                const item = izinList.find(i => i.id === id);
+                const item = izinList.find(i => Number(i.id) === Number(id));
                 if (!item) return;
-                selectedId = id;
+                selectedId = item.id;
 
                 document.querySelectorAll('#pi-tbody tr[data-id]').forEach(function (row) {
                     const active = Number(row.dataset.id) === id;
@@ -1052,12 +1136,12 @@
                 const actionsWrap = document.getElementById('di-actions');
                 const recordedLabel = document.getElementById('di-recorded-label');
                 if (item.status === 'Menunggu Persetujuan') {
-                    actionsWrap.classList.remove('hidden');
-                    recordedLabel.classList.add('hidden');
+                    actionsWrap?.classList.remove('hidden');
+                    recordedLabel?.classList.add('hidden');
                 } else {
-                    actionsWrap.classList.add('hidden');
-                    recordedLabel.classList.remove('hidden');
-                    recordedLabel.textContent = item.waktu_keputusan || ('Keputusan tercatat: ' + item.status);
+                    actionsWrap?.classList.add('hidden');
+                    recordedLabel?.classList.remove('hidden');
+                    if (recordedLabel) recordedLabel.textContent = item.waktu_keputusan || ('Keputusan tercatat: ' + item.status);
                 }
 
                 if (shouldScroll) {
@@ -1111,7 +1195,11 @@
                     const decision = pendingDecision;
 
                     item.status = decision;
-                    item.waktu_keputusan = decision + ' pada 23 Desember 2026';
+                    const decisionDate = new Date().toLocaleString('id-ID', {
+                        day: '2-digit', month: 'long', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+                    item.waktu_keputusan = decision + ' pada ' + decisionDate;
 
                     const row = document.querySelector('#pi-tbody tr[data-id="' + item.id + '"]');
                     if (row) {
@@ -1127,7 +1215,7 @@
                     selectIzin(item.id, false);
                     applyFilter();
                     closeDecisionModal();
-                    window.showToast('Simulasi: pengajuan izin ' + item.guru + ' berhasil ' + decision.toLowerCase() + '.');
+                    showToast('Simulasi: pengajuan izin ' + item.guru + ' berhasil ' + decision.toLowerCase() + '.');
                 });
             }
 
@@ -1147,7 +1235,7 @@
                 const item = izinList.find(i => i.id === selectedId);
                 if (!item || item.dokumen === '-') return;
                 document.getElementById('doc-preview-name').textContent = item.dokumen;
-                docModal.classList.add('is-open');
+                if (docModal) docModal.classList.add('is-open');
             });
 
             document.getElementById('doc-close')?.addEventListener('click', closeDocModal);

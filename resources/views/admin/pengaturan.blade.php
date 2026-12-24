@@ -43,6 +43,12 @@
 @endpush
 
 @section('content')
+    @php
+        $requestedTab = $tab ?? request()->query('tab', 'profil');
+        $tab = in_array($requestedTab, ['profil', 'keamanan', 'sekolah', 'sistem'], true)
+            ? $requestedTab
+            : 'profil';
+    @endphp
     <section>
         <h1 class="page-title">Pengaturan</h1>
         <p class="page-subtitle">Kelola informasi akun dan pengaturan dasar sistem Jurnal Mengajar.</p>
@@ -97,7 +103,7 @@
                     ] as [$name, $label, $type, $hint])
                         <div class="field">
                             <label for="{{ $name }}">{{ $label }}</label>
-                            <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" class="control @error($name) is-invalid @enderror" value="{{ old($name, $user->$name) }}" data-editable @if (!$editing) readonly @endif>
+                            <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" class="control @error($name) is-invalid @enderror" value="{{ old($name, $user->$name) }}" data-editable required maxlength="100" @if ($name === 'username') autocomplete="username" @endif @if (!$editing) readonly @endif>
                             @error($name) <span class="error">{{ $message }}</span> @enderror
                             @if ($hint) <span class="hint">{{ $hint }}</span> @endif
                         </div>
@@ -138,7 +144,7 @@
                     ] as [$name, $label, $autocomplete, $full])
                         <div class="field {{ $full ? 'field--full' : '' }}">
                             <label for="{{ $name }}">{{ $label }}</label>
-                            <input id="{{ $name }}" name="{{ $name }}" type="password" class="control @error($name) is-invalid @enderror" autocomplete="{{ $autocomplete }}" required>
+                            <input id="{{ $name }}" name="{{ $name }}" type="password" class="control @error($name) is-invalid @enderror" autocomplete="{{ $autocomplete }}" required @if ($name !== 'password_lama') minlength="8" @endif>
                             @error($name) <span class="error">{{ $message }}</span> @enderror
                             @if ($name === 'password') <span class="hint">Minimal 8 karakter.</span> @endif
                         </div>
@@ -167,10 +173,17 @@
         const btn = document.getElementById('btn-edit');
         if (!btn) return;
         btn.addEventListener('click', function () {
-            document.querySelectorAll('[data-editable]').forEach(el => el.readOnly = false);
-            document.getElementById('profil-foot').hidden = false;
+            document.querySelectorAll('[data-editable]').forEach(el => {
+                el.readOnly = false;
+            });
+
+            const footer = document.getElementById('profil-foot');
+            if (footer) footer.hidden = false;
+
             btn.hidden = true;
-            document.getElementById('nama_pengguna').focus();
+
+            const nameInput = document.getElementById('nama_pengguna');
+            if (nameInput) nameInput.focus();
         });
     })();
 </script>

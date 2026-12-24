@@ -555,7 +555,7 @@
             <h2 id="monitoring-list-heading" class="card-title">Daftar Monitoring KBM</h2>
             <div class="card-actions">
                 <span class="count-label" id="kbm-count">Menampilkan {{ count($kbmList) }} jadwal</span>
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Monitoring KBM">
+                <button type="button" id="mk-export" class="btn btn--outline-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -570,7 +570,7 @@
         </div>
 
         <div class="filter-bar-5">
-            <input id="mk-date" type="date" class="control" value="2026-12-23" aria-label="Pilih tanggal KBM">
+            <input id="mk-date" type="date" class="control" value="{{ $tanggalFilter ?? '2026-12-23' }}" aria-label="Pilih tanggal KBM">
 
             <select id="mk-kelas" class="control" aria-label="Filter kelas">
                 <option value="">Semua Kelas</option>
@@ -616,6 +616,7 @@
                             data-search="{{ strtolower($item['guru'] . ' ' . $item['mapel'] . ' ' . $item['kelas']) }}"
                             data-kelas="{{ $item['kelas'] }}"
                             data-status="{{ $item['status_kbm'] }}"
+                            data-tanggal="{{ $item['tanggal'] ?? ($tanggalFilter ?? '2026-12-23') }}"
                         >
                             <td class="cell-time">{{ $item['waktu'] }}</td>
                             <td class="cell-strong">{{ $item['kelas'] }}</td>
@@ -733,9 +734,12 @@
 
             function applyFilter() {
                 if (!tbody) return;
+
                 const q = (searchInput?.value || '').trim().toLowerCase();
                 const kelas = kelasSelect?.value || '';
                 const status = statusSelect?.value || '';
+                const tanggal = dateInput?.value || '';
+
                 const rows = tbody.querySelectorAll('tr[data-search]');
                 let visible = 0;
 
@@ -743,16 +747,91 @@
                     const matchQ = !q || row.dataset.search.includes(q);
                     const matchKelas = !kelas || row.dataset.kelas === kelas;
                     const matchStatus = !status || row.dataset.status === status;
-                    const show = matchQ && matchKelas && matchStatus;
+                    const matchTanggal = !tanggal || row.dataset.tanggal === tanggal;
+
+                    const show = matchQ && matchKelas && matchStatus && matchTanggal;
                     row.style.display = show ? '' : 'none';
+
                     if (show) visible++;
                 });
 
-                if (emptyRow) emptyRow.style.display = visible === 0 ? '' : 'none';
-                if (countLabel) countLabel.textContent = 'Menampilkan ' + visible + ' jadwal';
+                if (emptyRow) {
+                    emptyRow.style.display = visible === 0 ? '' : 'none';
+                }
+
+                if (countLabel) {
+                    countLabel.textContent = 'Menampilkan ' + visible + ' jadwal';
+                }
             }
 
-            [kelasSelect, statusSelect, searchInput].forEach(function (el) {
+            // Export Monitoring KBM sesuai data yang sedang terlihat
+            const exportButton = document.getElementById('mk-export');
+
+            if (exportButton) {
+                exportButton.addEventListener('click', function () {
+                    if (!tbody) return;
+
+                    const rows = Array.from(
+                        tbody.querySelectorAll('tr[data-search]')
+                    ).filter(function (row) {
+                        return row.style.display !== 'none';
+                    });
+
+                    if (rows.length === 0) {
+                        alert('Tidak ada data Monitoring KBM untuk diekspor.');
+                        return;
+                    }
+
+                    const headers = [
+                        'Waktu',
+                        'Kelas',
+                        'Mata Pelajaran',
+                        'Guru Pengajar',
+                        'Status KBM',
+                        'Status Jurnal'
+                    ];
+
+                    const data = rows.map(function (row) {
+                        return Array.from(row.querySelectorAll('td'))
+                            .slice(0, 6)
+                            .map(function (cell) {
+                                return cell.innerText.trim().replace(/\s+/g, ' ');
+                            });
+                    });
+
+                    function escapeCsv(value) {
+                        return '"' + String(value).replace(/"/g, '""') + '"';
+                    }
+
+                    const csvContent = [
+                        headers.map(escapeCsv).join(';'),
+                        ...data.map(function (row) {
+                            return row.map(escapeCsv).join(';');
+                        })
+                    ].join('\r\n');
+
+                    const blob = new Blob(
+                        ['\uFEFF' + csvContent],
+                        { type: 'text/csv;charset=utf-8;' }
+                    );
+
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download = 'Monitoring_KBM.csv';
+
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    window.setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                });
+            }
+
+            [dateInput, kelasSelect, statusSelect, searchInput].forEach(function (el) {
                 if (!el) return;
                 el.addEventListener('input', applyFilter);
                 el.addEventListener('change', applyFilter);
@@ -825,7 +904,7 @@
                     document.getElementById('kd-i').textContent = btn.dataset.izin;
                     document.getElementById('kd-s').textContent = btn.dataset.sakit;
                     document.getElementById('kd-a').textContent = btn.dataset.alpha;
-                    modal.classList.add('is-open');
+                    if (modal) modal.classList.add('is-open');
                 });
             });
 

@@ -120,65 +120,6 @@
             line-height: 1.3;
         }
 
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        /* Tombol pill reusable (header & footer) */
-        .pill-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            height: 40px;
-            padding: 0 20px;
-            border-radius: 9999px;
-            font-family: var(--font-body);
-            font-size: 13px;
-            font-weight: 500;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
-        }
-
-        .pill-btn svg {
-            width: 15px;
-            height: 15px;
-            flex-shrink: 0;
-        }
-
-        .pill-btn--ghost {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: rgba(255, 255, 255, 0.92);
-        }
-
-        .pill-btn--ghost:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.34);
-            color: #FFFFFF;
-        }
-
-        .pill-btn--gold {
-            background: var(--color-gold);
-            border: 1px solid var(--color-gold);
-            color: var(--color-neutral-950);
-            font-weight: 600;
-        }
-
-        .pill-btn--gold:hover {
-            background: var(--color-gold-hover);
-            border-color: var(--color-gold-hover);
-        }
-
-        .pill-btn:focus-visible {
-            outline: 2px solid var(--color-gold);
-            outline-offset: 2px;
-        }
-
         /* Area konten utama */
         .main-content {
             width: 100%;
@@ -553,20 +494,6 @@
             gap: 18px;
         }
 
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-        }
-
-        .footer-links .pill-btn {
-            height: 36px;
-            padding: 0 18px;
-            font-size: 12.5px;
-        }
-
         .copyright {
             font-size: 12px;
             color: rgba(232, 243, 236, 0.5);
@@ -636,11 +563,6 @@
                 </div>
             </a>
 
-            <nav class="topbar-actions" aria-label="Tautan cepat">
-                {{-- Sesuaikan href dengan URL resmi madrasah & portal layanan --}}
-                <a href="#" class="pill-btn pill-btn--ghost">Website Madrasah</a>
-                <a href="#" class="pill-btn pill-btn--gold">Portal Layanan</a>
-            </nav>
         </header>
 
         {{-- Area Utama --}}
@@ -674,7 +596,7 @@
                     </div>
                 @endif
 
-                <form id="login-form" method="POST" action="{{ route('login.process') }}" class="form-stack" novalidate>
+                <form id="login-form" method="POST" action="{{ route('login.process') }}" class="form-stack">
                     @csrf
 
                     <div class="form-group">
@@ -752,38 +674,6 @@
 
         {{-- Footer --}}
         <footer class="footer">
-            <nav class="footer-links" aria-label="Informasi dan bantuan">
-                {{-- Sesuaikan href dengan tautan resmi madrasah --}}
-                <a href="#" class="pill-btn pill-btn--ghost">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"/>
-                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
-                        <path d="M2 12h20"/>
-                    </svg>
-                    <span>Website Madrasah</span>
-                </a>
-                <a href="#" class="pill-btn pill-btn--ghost">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
-                        <path d="m9 12 2 2 4-4"/>
-                    </svg>
-                    <span>Zona Integritas</span>
-                </a>
-                <a href="#" class="pill-btn pill-btn--gold">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 7v14"/>
-                        <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
-                    </svg>
-                    <span>Panduan Jurnal</span>
-                </a>
-                <a href="#" class="pill-btn pill-btn--ghost">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
-                    </svg>
-                    <span>Bantuan Admin</span>
-                </a>
-            </nav>
-
             <p class="copyright">&copy; 2026 MAN 3 Kediri. Seluruh hak cipta dilindungi.</p>
         </footer>
     </div>
@@ -804,8 +694,8 @@
                     passwordInput.type = isHidden ? 'text' : 'password';
                     toggleButton.setAttribute('aria-pressed', String(isHidden));
                     toggleButton.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
-                    iconEye.classList.toggle('hidden', isHidden);
-                    iconEyeOff.classList.toggle('hidden', !isHidden);
+                    if (iconEye) iconEye.classList.toggle('hidden', isHidden);
+                    if (iconEyeOff) iconEyeOff.classList.toggle('hidden', !isHidden);
                 });
             }
 

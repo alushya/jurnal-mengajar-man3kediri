@@ -345,7 +345,7 @@
             </div>
 
             <div class="card-actions">
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Data Siswa">
+                <button type="button" class="btn btn--outline-primary" id="ds-export">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -506,7 +506,7 @@
                         </div>
                         <div class="form-field">
                             <label for="f-nisn" class="form-label">NISN</label>
-                            <input id="f-nisn" type="text" class="control" placeholder="10 digit NISN" required>
+                            <input id="f-nisn" type="text" class="control" placeholder="10 digit NISN" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
                         </div>
                         <div class="form-field">
                             <label for="f-jk" class="form-label">Jenis Kelamin</label>
@@ -545,7 +545,7 @@
     <script>
         (function () {
             const siswaList = @json($siswaList);
-            let nextId = siswaList.length + 1;
+            let nextId = siswaList.reduce((maxId, item) => Math.max(maxId, Number(item.id) || 0), 0) + 1;
             let activeDetailId = null;
 
             const searchInput = document.getElementById('ds-search');
@@ -569,6 +569,7 @@
             }
 
             function syncKelasOptions() {
+                if (!kelasSelect) return;
                 const current = kelasSelect.value;
                 const classes = Array.from(new Set(siswaList.map(s => s.kelas))).sort();
                 kelasSelect.innerHTML = '<option value="">Semua Kelas</option>';
@@ -593,6 +594,7 @@
                         && (!status || s.status === status);
                 });
 
+                if (!tbody) return;
                 tbody.innerHTML = '';
 
                 if (!filtered.length) {
@@ -656,10 +658,85 @@
                     });
                 }
 
-                countLabel.textContent = 'Menampilkan ' + filtered.length + ' siswa';
-                totalChip.textContent = 'Total Siswa Terdaftar: ' + siswaList.length;
-                footerTotal.textContent = 'dari ' + siswaList.length + ' siswa';
+                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' siswa';
+                if (totalChip) totalChip.textContent = 'Total Siswa Terdaftar: ' + siswaList.length;
+                if (footerTotal) footerTotal.textContent = 'dari ' + siswaList.length + ' siswa';
             }
+
+            // Export Data Siswa sesuai pencarian dan filter yang sedang dipilih
+            const exportButton = document.getElementById('ds-export');
+
+            function getFilteredSiswa() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                const kelas = kelasSelect?.value || '';
+                const status = statusSelect?.value || '';
+
+                return siswaList.filter(function (s) {
+                    const hay = (s.nama + ' ' + s.nisn).toLowerCase();
+
+                    return (!q || hay.includes(q))
+                        && (!kelas || s.kelas === kelas)
+                        && (!status || s.status === status);
+                });
+            }
+
+            exportButton?.addEventListener('click', function () {
+                const filtered = getFilteredSiswa();
+
+                if (filtered.length === 0) {
+                    alert('Tidak ada data siswa untuk diekspor.');
+                    return;
+                }
+
+                const headers = [
+                    'NISN',
+                    'Nama Siswa',
+                    'Jenis Kelamin',
+                    'Kelas',
+                    'Nomor Telepon',
+                    'Status Siswa'
+                ];
+
+                function escapeCsv(value) {
+                    return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                }
+
+                const rows = filtered.map(function (s) {
+                    return [
+                        s.nisn,
+                        s.nama,
+                        s.jk,
+                        s.kelas,
+                        s.telepon || '-',
+                        s.status
+                    ];
+                });
+
+                const csvContent = [
+                    headers.map(escapeCsv).join(';'),
+                    ...rows.map(function (row) {
+                        return row.map(escapeCsv).join(';');
+                    })
+                ].join('\r\n');
+
+                const blob = new Blob(
+                    ['\uFEFF' + csvContent],
+                    { type: 'text/csv;charset=utf-8;' }
+                );
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+
+                link.href = url;
+                link.download = 'Data_Siswa.csv';
+
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.setTimeout(function () {
+                    URL.revokeObjectURL(url);
+                }, 1000);
+            });
 
             function closeModal(id) {
                 document.getElementById(id)?.classList.remove('is-open');
@@ -721,11 +798,35 @@
             document.getElementById('siswa-form')?.addEventListener('submit', function (e) {
                 e.preventDefault();
                 const idVal = document.getElementById('f-id').value;
+                const nisn = document.getElementById('f-nisn').value.trim();
+                const nama = document.getElementById('f-nama').value.trim();
+                const kelasValue = document.getElementById('f-kelas').value.trim();
+
+                if (!/^\d{10}$/.test(nisn)) {
+                    alert('NISN harus terdiri dari tepat 10 angka.');
+                    document.getElementById('f-nisn').focus();
+                    return;
+                }
+
+                if (!nama || !kelasValue) {
+                    alert('Nama siswa dan kelas wajib diisi.');
+                    return;
+                }
+
+                const duplicateNisn = siswaList.some(function (item) {
+                    return String(item.nisn) === nisn && String(item.id) !== String(idVal);
+                });
+                if (duplicateNisn) {
+                    alert('NISN sudah terdaftar. Gunakan NISN yang berbeda.');
+                    document.getElementById('f-nisn').focus();
+                    return;
+                }
+
                 const payload = {
-                    nama: document.getElementById('f-nama').value.trim(),
-                    nisn: document.getElementById('f-nisn').value.trim(),
+                    nama: nama,
+                    nisn: nisn,
                     jk: document.getElementById('f-jk').value,
-                    kelas: document.getElementById('f-kelas').value.trim(),
+                    kelas: kelasValue,
                     telepon: document.getElementById('f-telepon').value.trim() || '-',
                     status: document.getElementById('f-status').value,
                 };
@@ -733,10 +834,18 @@
                 if (idVal) {
                     const idx = siswaList.findIndex(item => item.id === Number(idVal));
                     if (idx !== -1) siswaList[idx] = { ...siswaList[idx], ...payload };
-                    window.showToast('Simulasi: data siswa berhasil diperbarui.');
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Simulasi: data siswa berhasil diperbarui.');
+                    } else {
+                        alert('Data siswa berhasil diperbarui pada tampilan ini.');
+                    }
                 } else {
                     siswaList.push({ id: nextId++, ...payload });
-                    window.showToast('Simulasi: siswa baru berhasil ditambahkan.');
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Simulasi: siswa baru berhasil ditambahkan.');
+                    } else {
+                        alert('Siswa baru berhasil ditambahkan pada tampilan ini.');
+                    }
                 }
 
                 syncKelasOptions();
@@ -751,9 +860,9 @@
             });
 
             resetBtn?.addEventListener('click', () => {
-                searchInput.value = '';
-                kelasSelect.value = '';
-                statusSelect.value = '';
+                if (searchInput) searchInput.value = '';
+                if (kelasSelect) kelasSelect.value = '';
+                if (statusSelect) statusSelect.value = '';
                 renderTable();
             });
 

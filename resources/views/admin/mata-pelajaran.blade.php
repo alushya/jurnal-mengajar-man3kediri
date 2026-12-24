@@ -104,7 +104,7 @@
             </div>
 
             <div class="card-actions">
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Mata Pelajaran">
+                <button type="button" class="btn btn--outline-primary" id="mp-export">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -259,8 +259,10 @@
     <script>
         (function () {
             const mapelList = @json($mapelList);
-            let nextId = mapelList.length + 1;
+            let nextId = Math.max(0, ...mapelList.map(item => Number(item.id) || 0)) + 1;
             let activeDetailId = null;
+            let currentPage = 1;
+            const pageSize = 10;
 
             const searchInput = document.getElementById('mp-search');
             const statusSelect = document.getElementById('mp-status');
@@ -269,6 +271,53 @@
             const countLabel = document.getElementById('mp-count');
             const totalChip = document.getElementById('total-mapel-chip');
             const footerTotal = document.getElementById('mp-footer-total');
+            const exportBtn = document.getElementById('mp-export');
+
+            const pagination = document.querySelector('.pagination');
+
+            function notify(message) {
+                if (typeof window.showToast === 'function') window.showToast(message);
+                else window.alert(message);
+            }
+
+            function getFilteredMapel() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                const status = statusSelect?.value || '';
+                return mapelList.filter(m => {
+                    const hay = String(m.kode || '').toLowerCase() + ' ' + String(m.nama || '').toLowerCase();
+                    return (!q || hay.includes(q)) && (!status || m.status === status);
+                });
+            }
+
+            function exportCsv() {
+                const rows = getFilteredMapel();
+
+                const columns = [
+                    ['No.', (m, i) => i + 1],
+                    ['Kode Mata Pelajaran', m => m.kode],
+                    ['Nama Mata Pelajaran', m => m.nama],
+                    ['Tingkat', m => m.tingkat],
+                    ['Status', m => m.status],
+                ];
+                const escapeCsv = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                const csv = [
+                    columns.map(([heading]) => escapeCsv(heading)).join(','),
+                    ...rows.map((m, i) => columns.map(([, getValue]) => escapeCsv(getValue(m, i))).join(','))
+                ].join('\r\n');
+
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'Data_Mata_Pelajaran.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                notify('Data mata pelajaran berhasil diekspor.');
+            }
+
+            exportBtn?.addEventListener('click', exportCsv);
 
             function makeBadge(status) {
                 const span = document.createElement('span');
@@ -279,24 +328,50 @@
                 return span;
             }
 
+            function renderPagination(totalPages) {
+                if (!pagination) return;
+                pagination.innerHTML = '';
+
+                const addButton = (label, page, disabled, active) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'page-btn' + (active ? ' page-btn--active' : '');
+                    button.textContent = label;
+                    button.disabled = Boolean(disabled);
+                    if (disabled) button.setAttribute('aria-disabled', 'true');
+                    if (active) button.setAttribute('aria-current', 'page');
+                    button.addEventListener('click', () => {
+                        currentPage = page;
+                        renderTable();
+                    });
+                    pagination.appendChild(button);
+                };
+
+                addButton('Sebelumnya', Math.max(1, currentPage - 1), currentPage === 1, false);
+                for (let page = 1; page <= totalPages; page++) {
+                    addButton(String(page), page, false, page === currentPage);
+                }
+                addButton('Berikutnya', Math.min(totalPages, currentPage + 1), currentPage === totalPages, false);
+            }
+
             function renderTable() {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const status = statusSelect?.value || '';
-                const filtered = mapelList.filter(m => {
-                    const hay = (m.kode + ' ' + m.nama).toLowerCase();
-                    return (!q || hay.includes(q)) && (!status || m.status === status);
-                });
+                if (!tbody) return;
+                const filtered = getFilteredMapel();
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                currentPage = Math.min(Math.max(1, currentPage), totalPages);
+                const startIndex = (currentPage - 1) * pageSize;
+                const pageRows = filtered.slice(startIndex, startIndex + pageSize);
 
                 tbody.innerHTML = '';
-                if (!filtered.length) {
+                if (!pageRows.length) {
                     const tr = document.createElement('tr'); tr.className = 'empty-row';
                     const td = document.createElement('td'); td.colSpan = 6;
                     td.textContent = 'Tidak ada mata pelajaran yang sesuai dengan pencarian atau filter.';
                     tr.appendChild(td); tbody.appendChild(tr);
                 } else {
-                    filtered.forEach((m, idx) => {
+                    pageRows.forEach((m, idx) => {
                         const tr = document.createElement('tr'); tr.dataset.id = m.id;
-                        const tdNo = document.createElement('td'); tdNo.textContent = idx + 1;
+                        const tdNo = document.createElement('td'); tdNo.textContent = startIndex + idx + 1;
                         const tdKode = document.createElement('td'); tdKode.className = 'cell-strong'; tdKode.textContent = m.kode;
                         const tdNama = document.createElement('td'); tdNama.className = 'cell-strong'; tdNama.textContent = m.nama;
                         const tdTk = document.createElement('td'); tdTk.textContent = m.tingkat;
@@ -313,9 +388,10 @@
                     });
                 }
 
-                countLabel.textContent = 'Menampilkan ' + filtered.length + ' mata pelajaran';
-                totalChip.textContent = 'Total Mata Pelajaran: ' + mapelList.length;
-                footerTotal.textContent = 'dari ' + mapelList.length + ' mata pelajaran';
+                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' mata pelajaran';
+                if (totalChip) totalChip.textContent = 'Total Mata Pelajaran: ' + mapelList.length;
+                if (footerTotal) footerTotal.textContent = 'dari ' + mapelList.length + ' mata pelajaran';
+                renderPagination(totalPages);
             }
 
             function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
@@ -361,7 +437,7 @@
                 e.preventDefault();
                 const selectedTk = Array.from(document.querySelectorAll('input[name="tingkat"]:checked')).map(c => c.value);
                 if (!selectedTk.length) {
-                    window.showToast('Pilih minimal satu tingkat kelas.');
+                    notify('Pilih minimal satu tingkat kelas.');
                     return;
                 }
                 const idVal = document.getElementById('f-id').value;
@@ -371,23 +447,47 @@
                     tingkat: selectedTk.join(', '),
                     status: document.getElementById('f-status').value,
                 };
+                if (!payload.kode || !payload.nama) {
+                    notify('Kode dan nama mata pelajaran wajib diisi.');
+                    return;
+                }
+                const duplicateKode = mapelList.some(item =>
+                    String(item.kode).toUpperCase() === payload.kode &&
+                    item.id !== Number(idVal || 0)
+                );
+                if (duplicateKode) {
+                    notify('Kode mata pelajaran sudah digunakan.');
+                    document.getElementById('f-kode').focus();
+                    return;
+                }
+
                 if (idVal) {
                     const idx = mapelList.findIndex(i => i.id === Number(idVal));
                     if (idx !== -1) mapelList[idx] = { ...mapelList[idx], ...payload };
-                    window.showToast('Simulasi: mata pelajaran berhasil diperbarui.');
+                    notify('Simulasi: mata pelajaran berhasil diperbarui.');
                 } else {
                     mapelList.push({ id: nextId++, ...payload });
-                    window.showToast('Simulasi: mata pelajaran baru berhasil ditambahkan.');
+                    notify('Simulasi: mata pelajaran baru berhasil ditambahkan.');
                 }
                 renderTable();
                 closeModal('form-modal');
             });
 
-            [searchInput, statusSelect].forEach(el => { if (!el) return; el.addEventListener('input', renderTable); el.addEventListener('change', renderTable); });
-            resetBtn?.addEventListener('click', () => { searchInput.value = ''; statusSelect.value = ''; renderTable(); });
+            [searchInput, statusSelect].forEach(el => {
+                if (!el) return;
+                el.addEventListener('input', () => { currentPage = 1; renderTable(); });
+                el.addEventListener('change', () => { currentPage = 1; renderTable(); });
+            });
+            resetBtn?.addEventListener('click', () => {
+                if (searchInput) searchInput.value = '';
+                if (statusSelect) statusSelect.value = '';
+                currentPage = 1;
+                renderTable();
+            });
             document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
             ['detail-modal', 'form-modal'].forEach(id => { const m = document.getElementById(id); m?.addEventListener('click', e => { if (e.target === m) closeModal(id); }); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('detail-modal'); closeModal('form-modal'); } });
+            renderTable();
         })();
     </script>
 @endpush

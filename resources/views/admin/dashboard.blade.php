@@ -647,17 +647,24 @@
                 <p class="card-subtitle">Pantau status kegiatan belajar mengajar di seluruh kelas.</p>
             </div>
             <div class="card-actions">
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Monitoring KBM">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
-                        <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
-                        <path d="M8 13h2"/>
-                        <path d="M14 13h2"/>
-                        <path d="M8 17h2"/>
-                        <path d="M14 17h2"/>
-                    </svg>
-                    <span>Unduh Excel</span>
-                </button>
+            <button type="button" class="btn btn--outline-primary" id="exportKbm">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                    <path d="M8 13h2"/>
+                    <path d="M14 13h2"/>
+                    <path d="M8 17h2"/>
+                    <path d="M14 17h2"/>
+                </svg>
+                <span>Unduh Excel</span>
+            </button>
                 <a href="{{ route('admin.monitoring-kbm') }}" class="btn btn--soft">Lihat Semua</a>
             </div>
         </div>
@@ -704,6 +711,7 @@
                     @foreach ($kbmRows as $row)
                         <tr
                             data-search="{{ strtolower($row['guru'] . ' ' . $row['mapel'] . ' ' . $row['kelas']) }}"
+                            data-tanggal="{{ $tanggalFilter ?? '2026-12-23' }}"
                             data-kelas="{{ $row['kelas'] }}"
                             data-status="{{ $row['status_kbm'] }}"
                         >
@@ -767,17 +775,24 @@
             <div class="card-head card-head--inline">
                 <h2 id="izin-heading" class="card-title">Pengajuan Izin Guru</h2>
                 <div class="card-actions">
-                    <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Pengajuan Izin">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
-                            <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
-                            <path d="M8 13h2"/>
-                            <path d="M14 13h2"/>
-                            <path d="M8 17h2"/>
-                            <path d="M14 17h2"/>
-                        </svg>
-                        <span>Unduh Excel</span>
-                    </button>
+                <button type="button" class="btn btn--outline-primary" id="exportIzin">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                        <path d="M8 13h2"/>
+                        <path d="M14 13h2"/>
+                        <path d="M8 17h2"/>
+                        <path d="M14 17h2"/>
+                    </svg>
+                    <span>Unduh Excel</span>
+                </button>
                     <a href="{{ route('admin.pengajuan-izin') }}" class="link-primary">Lihat Semua Pengajuan</a>
                 </div>
             </div>
@@ -793,7 +808,7 @@
                             <th class="th-right">Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="izin-tbody">
                         @foreach ($izinRows as $izin)
                             <tr>
                                 <td class="cell-strong">{{ $izin['guru'] }}</td>
@@ -913,6 +928,7 @@
             const searchInput = document.getElementById('filter-search');
             const kelasSelect = document.getElementById('filter-kelas');
             const statusSelect = document.getElementById('filter-status');
+            const dateInput = document.getElementById('filter-date');
             const tbody = document.getElementById('kbm-tbody');
             const emptyRow = document.getElementById('kbm-empty-row');
 
@@ -921,6 +937,7 @@
                 const q = (searchInput?.value || '').trim().toLowerCase();
                 const kelas = kelasSelect?.value || '';
                 const status = statusSelect?.value || '';
+                const tanggal = dateInput?.value || '';
                 const rows = tbody.querySelectorAll('tr[data-search]');
                 let visibleCount = 0;
 
@@ -928,7 +945,8 @@
                     const matchQ = !q || row.dataset.search.includes(q);
                     const matchKelas = !kelas || row.dataset.kelas === kelas;
                     const matchStatus = !status || row.dataset.status === status;
-                    const show = matchQ && matchKelas && matchStatus;
+                    const matchTanggal = !tanggal || row.dataset.tanggal === tanggal;
+                    const show = matchQ && matchKelas && matchStatus && matchTanggal;
                     row.style.display = show ? '' : 'none';
                     if (show) visibleCount++;
                 });
@@ -938,17 +956,145 @@
                 }
             }
 
-            [searchInput, kelasSelect, statusSelect].forEach(function (el) {
+            [searchInput, dateInput, kelasSelect, statusSelect].forEach(function (el) {
                 if (!el) return;
                 el.addEventListener('input', applyFilter);
                 el.addEventListener('change', applyFilter);
             });
+
+            // Export Monitoring KBM ke CSV yang bisa dibuka di Excel
+            const exportButton = document.getElementById('exportKbm');
+
+            if (exportButton) {
+                exportButton.addEventListener('click', function () {
+                    const rows = Array.from(
+                        document.querySelectorAll('#kbm-tbody tr[data-search]')
+                    ).filter(function (row) {
+                        return row.style.display !== 'none';
+                    });
+
+                    if (rows.length === 0) {
+                        alert('Tidak ada data Monitoring KBM untuk diekspor.');
+                        return;
+                    }
+
+                    const headers = [
+                        'Waktu',
+                        'Kelas',
+                        'Mata Pelajaran',
+                        'Guru',
+                        'Status KBM',
+                        'Status Jurnal'
+                    ];
+
+                    const data = rows.map(function (row) {
+                        return Array.from(row.querySelectorAll('td'))
+                            .slice(0, 6)
+                            .map(function (cell) {
+                                return cell.innerText.trim().replace(/\s+/g, ' ');
+                            });
+                    });
+
+                    function escapeCsv(value) {
+                        return '"' + String(value).replace(/"/g, '""') + '"';
+                    }
+
+                    const csvContent = [
+                        headers.map(escapeCsv).join(';'),
+                        ...data.map(function (row) {
+                            return row.map(escapeCsv).join(';');
+                        })
+                    ].join('\r\n');
+
+                    // BOM agar karakter Indonesia terbaca dengan benar di Excel
+                    const blob = new Blob(
+                        ['\uFEFF' + csvContent],
+                        { type: 'text/csv;charset=utf-8;' }
+                    );
+
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download = 'Monitoring_KBM.csv';
+
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    // Beri browser waktu memulai unduhan sebelum URL dilepas.
+                    window.setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                });
+            }
+
+            // Export Pengajuan Izin Guru
+            const exportIzinButton = document.getElementById('exportIzin');
+
+            if (exportIzinButton) {
+                exportIzinButton.addEventListener('click', function () {
+                    const izinTbody = document.getElementById('izin-tbody');
+                    const rows = izinTbody ? izinTbody.querySelectorAll('tr') : [];
+
+                    if (rows.length === 0) {
+                        alert('Tidak ada data pengajuan izin untuk diekspor.');
+                        return;
+                    }
+
+                    const headers = [
+                        'Nama Guru',
+                        'Tanggal Izin',
+                        'Jadwal Mengajar',
+                        'Status Pengajuan'
+                    ];
+
+                    const data = Array.from(rows).map(function (row) {
+                        const cells = row.querySelectorAll('td');
+
+                        return [
+                            cells[0]?.innerText.trim(),
+                            cells[1]?.innerText.trim(),
+                            cells[2]?.innerText.trim(),
+                            cells[3]?.innerText.trim()
+                        ].map(value => (value || '').replace(/\s+/g, ' '));
+                    });
+
+                    function escapeCsv(value) {
+                        return '"' + String(value).replace(/"/g, '""') + '"';
+                    }
+
+                    const csvContent = [
+                        headers.map(escapeCsv).join(';'),
+                        ...data.map(row => row.map(escapeCsv).join(';'))
+                    ].join('\r\n');
+
+                    const blob = new Blob(
+                        ['\uFEFF' + csvContent],
+                        { type: 'text/csv;charset=utf-8;' }
+                    );
+
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download = 'Data_Pengajuan_Izin_Guru.csv';
+
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    // Beri browser waktu memulai unduhan sebelum URL dilepas.
+                    window.setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                });
+            }
 
             // Modal Detail / Tinjau Pengajuan Izin
             const modal = document.getElementById('izin-modal');
             const modalTitle = document.getElementById('izin-modal-title');
             const modalFooter = document.getElementById('izin-modal-footer');
             const closeBtn = document.getElementById('izin-modal-close');
+            const cancelBtn = document.getElementById('izin-modal-cancel');
 
             function closeModal() {
                 if (modal) modal.classList.remove('is-open');
@@ -956,6 +1102,7 @@
 
             document.querySelectorAll('[data-izin-modal]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
+                    if (!modal || !modalTitle || !modalFooter) return;
                     const mode = btn.dataset.mode;
                     modalTitle.textContent = mode === 'Tinjau' ? 'Tinjau Pengajuan Izin' : 'Detail Pengajuan Izin';
                     document.getElementById('m-guru').textContent = btn.dataset.guru;
@@ -1000,6 +1147,7 @@
             });
 
             if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
             if (modal) {
                 modal.addEventListener('click', function (e) {
                     if (e.target === modal) closeModal();

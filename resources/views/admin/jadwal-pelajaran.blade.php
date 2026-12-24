@@ -146,7 +146,7 @@
         </div>
 
         <div class="toolbar-actions">
-            <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Jadwal Pelajaran">
+            <button type="button" class="btn btn--outline-primary" id="jp-export">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                     <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -258,11 +258,7 @@
                     <span class="page-size__box">10</span>
                     <span id="jp-footer-total">dari {{ count($jadwalList) }} jadwal</span>
                 </div>
-                <div class="pagination" aria-label="Navigasi halaman">
-                    <button type="button" class="page-btn" data-soon="Halaman sebelumnya">Sebelumnya</button>
-                    <button type="button" class="page-btn page-btn--active">1</button>
-                    <button type="button" class="page-btn" data-soon="Halaman berikutnya">Berikutnya</button>
-                </div>
+                <div class="pagination" id="jp-pagination" aria-label="Navigasi halaman"></div>
             </div>
         </div>
 
@@ -384,7 +380,9 @@
         (function () {
             const jadwalList = @json($jadwalList);
             const hariOrder = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            let nextId = jadwalList.length + 1;
+            let nextId = jadwalList.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+            const pageSize = 10;
+            let currentPage = 1;
             let activeDetailId = null;
             let pendingDeleteId = null;
 
@@ -402,6 +400,12 @@
             const footerTotal = document.getElementById('jp-footer-total');
             const tabTable = document.getElementById('tab-table');
             const tabGrid = document.getElementById('tab-grid');
+            const pagination = document.getElementById('jp-pagination');
+
+            function notify(message) {
+                if (typeof window.showToast === 'function') window.showToast(message);
+                else window.alert(message);
+            }
 
             function syncSelectOptions(selectEl, field, defaultLabel) {
                 const current = selectEl.value;
@@ -434,10 +438,64 @@
                 });
             }
 
+            function exportCsv() {
+                const rows = getFiltered();
+                if (!rows.length) {
+                    notify('Tidak ada data jadwal untuk diekspor.');
+                    return;
+                }
+
+                const headers = [
+                    'No.',
+                    'Hari',
+                    'Jam Ke',
+                    'Waktu Mulai',
+                    'Waktu Selesai',
+                    'Kelas',
+                    'Mata Pelajaran',
+                    'Guru Pengajar',
+                    'Periode Akademik'
+                ];
+
+                const csvEscape = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                const lines = [
+                    headers.map(csvEscape).join(','),
+                    ...rows.map((j, index) => [
+                        index + 1,
+                        j.hari,
+                        j.jam_ke,
+                        j.mulai,
+                        j.selesai,
+                        j.kelas,
+                        j.mapel,
+                        j.guru,
+                        j.periode
+                    ].map(csvEscape).join(','))
+                ];
+
+                const csv = '\uFEFF' + lines.join('\r\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'Jadwal_Pelajaran.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                notify('Data jadwal berhasil diekspor.');
+            }
+
+            document.getElementById('jp-export')?.addEventListener('click', exportCsv);
+
             function renderAll() {
                 const filtered = getFiltered();
 
-                // Table view
+                // Table view (pagination applies to table; weekly grid shows all filtered items)
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                currentPage = Math.min(Math.max(1, currentPage), totalPages);
+                const startIndex = (currentPage - 1) * pageSize;
+                const pageItems = filtered.slice(startIndex, startIndex + pageSize);
                 tbody.innerHTML = '';
                 if (!filtered.length) {
                     const tr = document.createElement('tr'); tr.className = 'empty-row';
@@ -445,9 +503,9 @@
                     td.textContent = 'Tidak ada jadwal pelajaran yang sesuai dengan filter.';
                     tr.appendChild(td); tbody.appendChild(tr);
                 } else {
-                    filtered.forEach((j, idx) => {
+                    pageItems.forEach((j, idx) => {
                         const tr = document.createElement('tr'); tr.dataset.id = j.id;
-                        const tdNo = document.createElement('td'); tdNo.textContent = idx + 1;
+                        const tdNo = document.createElement('td'); tdNo.textContent = startIndex + idx + 1;
                         const tdHari = document.createElement('td'); tdHari.className = 'cell-strong'; tdHari.textContent = j.hari;
                         const tdJam = document.createElement('td'); tdJam.className = 'cell-num'; tdJam.textContent = j.jam_ke;
                         const tdMulai = document.createElement('td'); tdMulai.className = 'cell-num'; tdMulai.textContent = j.mulai;
@@ -502,7 +560,28 @@
                 });
 
                 countLabel.textContent = 'Menampilkan ' + filtered.length + ' jadwal';
-                footerTotal.textContent = 'dari ' + jadwalList.length + ' jadwal';
+                footerTotal.textContent = 'dari ' + filtered.length + ' jadwal';
+                if (pagination) {
+                    pagination.innerHTML = '';
+                    const addPageButton = (label, page, disabled, active) => {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'page-btn' + (active ? ' page-btn--active' : '');
+                        button.textContent = label;
+                        button.disabled = disabled;
+                        if (active) button.setAttribute('aria-current', 'page');
+                        button.addEventListener('click', () => {
+                            currentPage = page;
+                            renderAll();
+                        });
+                        pagination.appendChild(button);
+                    };
+                    addPageButton('Sebelumnya', currentPage - 1, currentPage === 1, false);
+                    for (let page = 1; page <= totalPages; page++) {
+                        addPageButton(String(page), page, false, page === currentPage);
+                    }
+                    addPageButton('Berikutnya', currentPage + 1, currentPage === totalPages, false);
+                }
             }
 
             function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
@@ -573,29 +652,52 @@
                 pendingDeleteId = null;
                 closeModal('delete-modal');
                 renderAll();
-                window.showToast('Simulasi: jadwal pelajaran berhasil dihapus.');
+                notify('Jadwal pelajaran berhasil dihapus.');
             });
 
             document.getElementById('jadwal-form')?.addEventListener('submit', function (e) {
                 e.preventDefault();
                 const idVal = document.getElementById('f-id').value;
+                const timePattern = /^(?:[01]\d|2[0-3])\.[0-5]\d$/;
+                const mulai = document.getElementById('f-mulai').value.trim();
+                const selesai = document.getElementById('f-selesai').value.trim();
+                if (!timePattern.test(mulai) || !timePattern.test(selesai)) {
+                    notify('Format waktu harus HH.MM, contoh 07.00 atau 13.30.');
+                    return;
+                }
+                const toMinutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
+                if (toMinutes(selesai) <= toMinutes(mulai)) {
+                    notify('Waktu selesai harus lebih besar dari waktu mulai.');
+                    return;
+                }
                 const payload = {
                     hari: document.getElementById('f-hari').value,
                     jam_ke: document.getElementById('f-jam').value.trim(),
-                    mulai: document.getElementById('f-mulai').value.trim(),
-                    selesai: document.getElementById('f-selesai').value.trim(),
+                    mulai,
+                    selesai,
                     kelas: document.getElementById('f-kelas').value.trim(),
                     periode: document.getElementById('f-periode').value,
                     mapel: document.getElementById('f-mapel').value.trim(),
                     guru: document.getElementById('f-guru').value.trim(),
                 };
+                const conflict = jadwalList.find(item => {
+                    if (idVal && Number(idVal) === Number(item.id)) return false;
+                    if (item.hari !== payload.hari || item.periode !== payload.periode) return false;
+                    const overlaps = toMinutes(payload.mulai) < toMinutes(item.selesai) && toMinutes(payload.selesai) > toMinutes(item.mulai);
+                    if (!overlaps) return false;
+                    return item.kelas === payload.kelas || item.guru === payload.guru;
+                });
+                if (conflict) {
+                    notify('Jadwal bentrok: kelas atau guru sudah memiliki jadwal pada waktu tersebut.');
+                    return;
+                }
                 if (idVal) {
                     const idx = jadwalList.findIndex(i => i.id === Number(idVal));
                     if (idx !== -1) jadwalList[idx] = { ...jadwalList[idx], ...payload };
-                    window.showToast('Simulasi: jadwal pelajaran berhasil diperbarui.');
+                    notify('Jadwal pelajaran berhasil diperbarui.');
                 } else {
                     jadwalList.push({ id: nextId++, ...payload });
-                    window.showToast('Simulasi: jadwal pelajaran baru berhasil ditambahkan.');
+                    notify('Jadwal pelajaran baru berhasil ditambahkan.');
                 }
                 syncSelectOptions(kelasSelect, 'kelas', 'Semua Kelas');
                 syncSelectOptions(guruSelect, 'guru', 'Semua Guru');
@@ -606,8 +708,8 @@
 
             [searchInput, periodeSelect, hariSelect, kelasSelect, guruSelect, mapelSelect].forEach(el => {
                 if (!el) return;
-                el.addEventListener('input', renderAll);
-                el.addEventListener('change', renderAll);
+                el.addEventListener('input', () => { currentPage = 1; renderAll(); });
+                el.addEventListener('change', () => { currentPage = 1; renderAll(); });
             });
 
             resetBtn?.addEventListener('click', () => {
@@ -617,6 +719,7 @@
                 kelasSelect.value = '';
                 guruSelect.value = '';
                 mapelSelect.value = '';
+                currentPage = 1;
                 renderAll();
             });
 

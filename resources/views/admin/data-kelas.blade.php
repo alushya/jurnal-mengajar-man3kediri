@@ -311,7 +311,7 @@
             </div>
 
             <div class="card-actions">
-                <button type="button" class="btn btn--outline-primary" data-soon="Export Excel Data Kelas">
+                <button type="button" class="btn btn--outline-primary" id="dk-export">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
                         <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
@@ -399,11 +399,7 @@
                 <span class="page-size__box">10</span>
                 <span id="dk-footer-total">dari {{ count($kelasList) }} kelas</span>
             </div>
-            <div class="pagination" aria-label="Navigasi halaman">
-                <button type="button" class="page-btn" data-soon="Halaman sebelumnya">Sebelumnya</button>
-                <button type="button" class="page-btn page-btn--active">1</button>
-                <button type="button" class="page-btn" data-soon="Halaman berikutnya">Berikutnya</button>
-            </div>
+            <div class="pagination" id="dk-pagination" aria-label="Navigasi halaman"></div>
         </div>
     </section>
 
@@ -498,7 +494,9 @@
     <script>
         (function () {
             const kelasList = @json($kelasList);
-            let nextId = kelasList.length + 1;
+            const pageSize = 10;
+            let currentPage = 1;
+            let nextId = kelasList.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
             let activeDetailId = null;
 
             const searchInput = document.getElementById('dk-search');
@@ -509,6 +507,16 @@
             const countLabel = document.getElementById('dk-count');
             const totalChip = document.getElementById('total-kelas-chip');
             const footerTotal = document.getElementById('dk-footer-total');
+            const pagination = document.getElementById('dk-pagination');
+            const form = document.getElementById('kelas-form');
+
+            function notify(message) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(message);
+                } else {
+                    alert(message);
+                }
+            }
 
             function makeBadge(status) {
                 const span = document.createElement('span');
@@ -516,26 +524,68 @@
                 const dot = document.createElement('span');
                 dot.className = 'status-badge__dot';
                 const text = document.createElement('span');
-                text.textContent = status;
+                text.textContent = status || '-';
                 span.append(dot, text);
                 return span;
             }
 
-            function renderTable() {
+            function getFilteredKelas() {
                 const q = (searchInput?.value || '').trim().toLowerCase();
                 const tingkat = tingkatSelect?.value || '';
                 const status = statusSelect?.value || '';
 
-                const filtered = kelasList.filter(k => {
-                    const hay = (k.nama + ' ' + k.wali + ' ' + k.ruang).toLowerCase();
+                return kelasList.filter(function (k) {
+                    const hay = [k.nama, k.wali, k.ruang].map(value => String(value || '')).join(' ').toLowerCase();
                     return (!q || hay.includes(q))
                         && (!tingkat || k.tingkat === tingkat)
                         && (!status || k.status === status);
                 });
+            }
 
+            function renderPagination(totalPages) {
+                if (!pagination) return;
+                pagination.innerHTML = '';
+
+                function addButton(label, page, disabled, active) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'page-btn' + (active ? ' page-btn--active' : '');
+                    button.textContent = label;
+                    button.disabled = Boolean(disabled);
+                    if (button.disabled) button.setAttribute('aria-disabled', 'true');
+                    button.addEventListener('click', function () {
+                        if (page < 1 || page > totalPages || page === currentPage) return;
+                        currentPage = page;
+                        renderTable();
+                    });
+                    pagination.appendChild(button);
+                }
+
+                addButton('Sebelumnya', currentPage - 1, currentPage <= 1, false);
+
+                if (totalPages > 0) {
+                    for (let page = 1; page <= totalPages; page++) {
+                        addButton(String(page), page, false, page === currentPage);
+                    }
+                } else {
+                    addButton('1', 1, true, true);
+                }
+
+                addButton('Berikutnya', currentPage + 1, currentPage >= totalPages, false);
+            }
+
+            function renderTable() {
+                if (!tbody) return;
+
+                const filtered = getFilteredKelas();
+                const totalPages = Math.ceil(filtered.length / pageSize);
+                if (currentPage > totalPages) currentPage = Math.max(totalPages, 1);
+
+                const startIndex = (currentPage - 1) * pageSize;
+                const visibleRows = filtered.slice(startIndex, startIndex + pageSize);
                 tbody.innerHTML = '';
 
-                if (!filtered.length) {
+                if (!visibleRows.length) {
                     const tr = document.createElement('tr');
                     tr.className = 'empty-row';
                     const td = document.createElement('td');
@@ -544,27 +594,41 @@
                     tr.appendChild(td);
                     tbody.appendChild(tr);
                 } else {
-                    filtered.forEach((k, idx) => {
+                    visibleRows.forEach((k, idx) => {
                         const tr = document.createElement('tr');
                         tr.dataset.id = k.id;
 
-                        const tdNo = document.createElement('td'); tdNo.textContent = idx + 1;
-                        const tdNama = document.createElement('td'); tdNama.className = 'cell-strong'; tdNama.textContent = k.nama;
-                        const tdTingkat = document.createElement('td'); tdTingkat.textContent = k.tingkat;
-                        const tdWali = document.createElement('td'); tdWali.textContent = k.wali;
-                        const tdJumlah = document.createElement('td'); tdJumlah.textContent = k.jumlah + ' siswa';
-                        const tdRuang = document.createElement('td'); tdRuang.textContent = k.ruang;
-                        const tdStatus = document.createElement('td'); tdStatus.appendChild(makeBadge(k.status));
+                        const tdNo = document.createElement('td');
+                        tdNo.textContent = startIndex + idx + 1;
+                        const tdNama = document.createElement('td');
+                        tdNama.className = 'cell-strong';
+                        tdNama.textContent = k.nama || '-';
+                        const tdTingkat = document.createElement('td');
+                        tdTingkat.textContent = k.tingkat || '-';
+                        const tdWali = document.createElement('td');
+                        tdWali.textContent = k.wali || '-';
+                        const tdJumlah = document.createElement('td');
+                        tdJumlah.textContent = (Number(k.jumlah) || 0) + ' siswa';
+                        const tdRuang = document.createElement('td');
+                        tdRuang.textContent = k.ruang || '-';
+                        const tdStatus = document.createElement('td');
+                        tdStatus.appendChild(makeBadge(k.status));
 
-                        const tdAksi = document.createElement('td'); tdAksi.className = 'td-right';
-                        const wrap = document.createElement('div'); wrap.className = 'row-actions';
+                        const tdAksi = document.createElement('td');
+                        tdAksi.className = 'td-right';
+                        const wrap = document.createElement('div');
+                        wrap.className = 'row-actions';
 
                         const detailBtn = document.createElement('button');
-                        detailBtn.type = 'button'; detailBtn.className = 'btn btn--outline btn--sm'; detailBtn.textContent = 'Lihat Detail';
+                        detailBtn.type = 'button';
+                        detailBtn.className = 'btn btn--outline btn--sm';
+                        detailBtn.textContent = 'Lihat Detail';
                         detailBtn.addEventListener('click', () => openDetail(k.id));
 
                         const editBtn = document.createElement('button');
-                        editBtn.type = 'button'; editBtn.className = 'btn btn--soft btn--sm'; editBtn.textContent = 'Edit';
+                        editBtn.type = 'button';
+                        editBtn.className = 'btn btn--soft btn--sm';
+                        editBtn.textContent = 'Edit';
                         editBtn.addEventListener('click', () => openForm(k.id));
 
                         wrap.append(detailBtn, editBtn);
@@ -574,107 +638,189 @@
                     });
                 }
 
-                countLabel.textContent = 'Menampilkan ' + filtered.length + ' kelas';
-                totalChip.textContent = 'Total Kelas Terdaftar: ' + kelasList.length;
-                footerTotal.textContent = 'dari ' + kelasList.length + ' kelas';
+                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' kelas';
+                if (totalChip) totalChip.textContent = 'Total Kelas Terdaftar: ' + kelasList.length;
+                if (footerTotal) {
+                    footerTotal.textContent = filtered.length
+                        ? 'Menampilkan ' + (startIndex + 1) + '-' + Math.min(startIndex + visibleRows.length, filtered.length) + ' dari ' + filtered.length + ' kelas'
+                        : 'dari 0 kelas';
+                }
+                renderPagination(totalPages);
             }
 
-            function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
+            const exportButton = document.getElementById('dk-export');
+            exportButton?.addEventListener('click', function () {
+                const filtered = getFilteredKelas();
+                if (!filtered.length) {
+                    alert('Tidak ada data kelas untuk diekspor.');
+                    return;
+                }
+
+                const headers = ['Nama Kelas', 'Tingkat', 'Wali Kelas', 'Jumlah Siswa', 'Ruang Kelas', 'Status'];
+                function escapeCsv(value) {
+                    return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+                }
+
+                const rows = filtered.map(k => [k.nama, k.tingkat, k.wali, k.jumlah, k.ruang, k.status]);
+                const csvContent = [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\r\n');
+                const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'Data_Kelas.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            });
+
+            function closeModal(id) {
+                document.getElementById(id)?.classList.remove('is-open');
+            }
 
             function openDetail(id) {
-                const k = kelasList.find(item => item.id === id);
+                const k = kelasList.find(item => String(item.id) === String(id));
                 if (!k) return;
-                activeDetailId = id;
-                document.getElementById('md-nama').textContent = k.nama;
-                document.getElementById('md-tingkat').textContent = k.tingkat;
-                document.getElementById('md-wali').textContent = k.wali;
-                document.getElementById('md-jumlah').textContent = k.jumlah + ' siswa';
-                document.getElementById('md-ruang').textContent = k.ruang;
-                const stWrap = document.getElementById('md-status');
-                stWrap.innerHTML = '';
-                stWrap.appendChild(makeBadge(k.status));
-                document.getElementById('detail-modal').classList.add('is-open');
+
+                activeDetailId = k.id;
+                const fields = {
+                    'md-nama': k.nama,
+                    'md-tingkat': k.tingkat,
+                    'md-wali': k.wali,
+                    'md-jumlah': (Number(k.jumlah) || 0) + ' siswa',
+                    'md-ruang': k.ruang
+                };
+                Object.entries(fields).forEach(([fieldId, value]) => {
+                    const element = document.getElementById(fieldId);
+                    if (element) element.textContent = value ?? '-';
+                });
+
+                const statusWrap = document.getElementById('md-status');
+                if (statusWrap) {
+                    statusWrap.innerHTML = '';
+                    statusWrap.appendChild(makeBadge(k.status));
+                }
+                document.getElementById('detail-modal')?.classList.add('is-open');
             }
 
             function openForm(id) {
-                const isEdit = Boolean(id);
-                document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Data Kelas' : 'Tambah Kelas';
-                document.getElementById('f-submit-btn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Kelas';
+                const isEdit = id !== null && id !== undefined && id !== '';
+                const title = document.getElementById('form-modal-title');
+                const submitButton = document.getElementById('f-submit-btn');
+                if (title) title.textContent = isEdit ? 'Edit Data Kelas' : 'Tambah Kelas';
+                if (submitButton) submitButton.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Kelas';
 
                 if (isEdit) {
-                    const k = kelasList.find(item => item.id === id);
+                    const k = kelasList.find(item => String(item.id) === String(id));
                     if (!k) return;
                     document.getElementById('f-id').value = k.id;
-                    document.getElementById('f-nama').value = k.nama;
-                    document.getElementById('f-tingkat').value = k.tingkat;
-                    document.getElementById('f-wali').value = k.wali;
-                    document.getElementById('f-jumlah').value = k.jumlah;
-                    document.getElementById('f-ruang').value = k.ruang;
-                    document.getElementById('f-status').value = k.status;
+                    document.getElementById('f-nama').value = k.nama || '';
+                    document.getElementById('f-tingkat').value = k.tingkat || 'X';
+                    document.getElementById('f-wali').value = k.wali || '';
+                    document.getElementById('f-jumlah').value = Number(k.jumlah) || 0;
+                    document.getElementById('f-ruang').value = k.ruang || '';
+                    document.getElementById('f-status').value = k.status || 'Aktif';
                 } else {
-                    document.getElementById('kelas-form').reset();
+                    form?.reset();
                     document.getElementById('f-id').value = '';
                     document.getElementById('f-jumlah').value = 30;
                     document.getElementById('f-status').value = 'Aktif';
                 }
-
-                document.getElementById('form-modal').classList.add('is-open');
+                document.getElementById('form-modal')?.classList.add('is-open');
             }
 
-            document.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => openDetail(Number(btn.dataset.detail))));
-            document.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openForm(Number(btn.dataset.edit))));
             document.getElementById('btn-tambah-kelas')?.addEventListener('click', () => openForm(null));
             document.getElementById('md-edit-btn')?.addEventListener('click', () => {
                 closeModal('detail-modal');
-                if (activeDetailId) openForm(activeDetailId);
+                if (activeDetailId !== null) openForm(activeDetailId);
             });
 
-            document.getElementById('kelas-form')?.addEventListener('submit', function (e) {
-                e.preventDefault();
+            form?.addEventListener('submit', function (event) {
+                event.preventDefault();
+
                 const idVal = document.getElementById('f-id').value;
                 const payload = {
                     nama: document.getElementById('f-nama').value.trim(),
                     tingkat: document.getElementById('f-tingkat').value,
                     wali: document.getElementById('f-wali').value.trim(),
-                    jumlah: Number(document.getElementById('f-jumlah').value || 0),
+                    jumlah: Number(document.getElementById('f-jumlah').value),
                     ruang: document.getElementById('f-ruang').value.trim(),
-                    status: document.getElementById('f-status').value,
+                    status: document.getElementById('f-status').value
                 };
 
-                if (idVal) {
-                    const idx = kelasList.findIndex(item => item.id === Number(idVal));
-                    if (idx !== -1) kelasList[idx] = { ...kelasList[idx], ...payload };
-                    window.showToast('Simulasi: data kelas berhasil diperbarui.');
-                } else {
-                    kelasList.push({ id: nextId++, ...payload });
-                    window.showToast('Simulasi: kelas baru berhasil ditambahkan.');
+                if (!payload.nama || !payload.wali || !payload.ruang) {
+                    notify('Nama kelas, wali kelas, dan ruang kelas wajib diisi.');
+                    return;
+                }
+                if (!Number.isInteger(payload.jumlah) || payload.jumlah < 0) {
+                    notify('Jumlah siswa harus berupa bilangan bulat minimal 0.');
+                    return;
                 }
 
+                const duplicate = kelasList.some(item =>
+                    String(item.id) !== String(idVal) &&
+                    String(item.nama || '').trim().toLowerCase() === payload.nama.toLowerCase()
+                );
+                if (duplicate) {
+                    notify('Nama kelas sudah terdaftar. Gunakan nama kelas lain.');
+                    return;
+                }
+
+                if (idVal) {
+                    const index = kelasList.findIndex(item => String(item.id) === String(idVal));
+                    if (index === -1) {
+                        notify('Data kelas tidak ditemukan.');
+                        return;
+                    }
+                    kelasList[index] = { ...kelasList[index], ...payload };
+                    notify('Data kelas berhasil diperbarui pada tampilan ini.');
+                } else {
+                    kelasList.push({ id: nextId++, ...payload });
+                    notify('Kelas berhasil ditambahkan pada tampilan ini.');
+                }
+
+                currentPage = 1;
                 renderTable();
                 closeModal('form-modal');
             });
 
-            [searchInput, tingkatSelect, statusSelect].forEach(el => {
-                if (!el) return;
-                el.addEventListener('input', renderTable);
-                el.addEventListener('change', renderTable);
+            [searchInput, tingkatSelect, statusSelect].forEach(element => {
+                if (!element) return;
+                element.addEventListener('input', () => {
+                    currentPage = 1;
+                    renderTable();
+                });
+                element.addEventListener('change', () => {
+                    currentPage = 1;
+                    renderTable();
+                });
             });
 
             resetBtn?.addEventListener('click', () => {
-                searchInput.value = '';
-                tingkatSelect.value = '';
-                statusSelect.value = '';
+                if (searchInput) searchInput.value = '';
+                if (tingkatSelect) tingkatSelect.value = '';
+                if (statusSelect) statusSelect.value = '';
+                currentPage = 1;
                 renderTable();
             });
 
-            document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+            document.querySelectorAll('[data-close-modal]').forEach(button => {
+                button.addEventListener('click', () => closeModal(button.dataset.closeModal));
+            });
             ['detail-modal', 'form-modal'].forEach(id => {
-                const m = document.getElementById(id);
-                m?.addEventListener('click', e => { if (e.target === m) closeModal(id); });
+                const modal = document.getElementById(id);
+                modal?.addEventListener('click', event => {
+                    if (event.target === modal) closeModal(id);
+                });
             });
-            document.addEventListener('keydown', e => {
-                if (e.key === 'Escape') { closeModal('detail-modal'); closeModal('form-modal'); }
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    closeModal('detail-modal');
+                    closeModal('form-modal');
+                }
             });
+
+            renderTable();
         })();
     </script>
 @endpush
