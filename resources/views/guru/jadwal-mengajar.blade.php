@@ -41,8 +41,8 @@
 
     .table-wrap { overflow-x: auto; }
     .schedule-table { width: 100%; border-collapse: collapse; min-width: 900px; }
-    .schedule-table th { padding: 13px 12px; background: var(--color-neutral-100); color: var(--color-neutral-800); text-align: left; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-    .schedule-table td { padding: 13px 12px; border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); font-size: 11.5px; font-weight: 600; vertical-align: middle; }
+    .schedule-table th { padding: 13px 12px; background: var(--color-neutral-100); color: var(--color-neutral-800); text-align: left; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .schedule-table td { padding: 13px 12px; border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); font-size: 14px; font-weight: 500; vertical-align: middle; }
     .schedule-table tbody tr:hover { background: #FAFCFA; }
     .schedule-table tbody tr:last-child td { border-bottom: none; }
     .schedule-table .date-cell { min-width: 105px; max-width: 115px; }
@@ -50,7 +50,7 @@
     .schedule-table .time-cell { white-space: nowrap; }
     .date-day { display: block; }
     .date-year { display: block; margin-top: 2px; }
-    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; }
     .status-done { background: var(--color-success-bg); color: var(--color-success); }
     .status-done .status-dot { background: var(--color-success); }
@@ -63,8 +63,8 @@
     .status-journal { background: var(--color-primary-50); color: var(--color-primary-700); }
     .status-waiting { background: var(--color-warning-bg); color: #91620C; }
     .status-unavailable { background: var(--color-neutral-100); color: var(--color-neutral-600); }
-    .sub-text { display: block; margin-top: 5px; color: var(--color-neutral-600); font-size: 10px; font-weight: 500; white-space: nowrap; }
-    .action-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 94px; height: 29px; padding: 0 10px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-800); font-size: 10.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
+    .sub-text { display: block; margin-top: 5px; color: var(--color-neutral-600); font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 94px; height: 29px; padding: 0 10px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-800); font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
     .action-primary { border-color: var(--color-primary-600); background: var(--color-primary-600); color: white; }
     .action-primary:hover { background: var(--color-primary-700); }
     .action-link { border-color: transparent; background: transparent; color: var(--color-primary-700); }
@@ -423,31 +423,32 @@ document.addEventListener('DOMContentLoaded', function () {
         let visible = 0;
 
         rows.forEach(row => {
-            const matchesSearch = row.dataset.search.includes(keyword);
+            const matchesSearch = (row.dataset.search || '').includes(keyword);
+            const matchesWeek = !week.value || (week.value === '21-26' && /(?:21|22|23|24|25|26)\s+Des/i.test(row.cells[1]?.innerText || ''));
             const matchesDay = !day.value || row.dataset.day === day.value;
             const matchesClass = !classFilter.value || row.dataset.class === classFilter.value;
             const matchesSubject = !subject.value || row.dataset.subject === subject.value;
             const matchesStatus = !status.value || row.dataset.status === status.value;
 
-            const matches = matchesSearch && matchesDay && matchesClass && matchesSubject && matchesStatus;
+            const matches = matchesSearch && matchesWeek && matchesDay && matchesClass && matchesSubject && matchesStatus;
 
             row.style.display = matches ? '' : 'none';
             if (matches) visible++;
         });
 
-        document.getElementById('showingText').textContent =
-            `Menampilkan ${visible} dari ${rows.length} jadwal`;
-
-        document.getElementById('emptySchedule').style.display =
-            visible === 0 ? 'block' : 'none';
+        const showingText = document.getElementById('showingText');
+        const emptySchedule = document.getElementById('emptySchedule');
+        if (showingText) showingText.textContent = `Menampilkan ${visible} dari ${rows.length} jadwal`;
+        if (emptySchedule) emptySchedule.style.display = visible === 0 ? 'block' : 'none';
     }
 
     [search, week, day, classFilter, subject, status].forEach(element => {
+        if (!element) return;
         element.addEventListener('input', filterSchedules);
         element.addEventListener('change', filterSchedules);
     });
 
-    document.getElementById('resetFilters').addEventListener('click', function () {
+    document.getElementById('resetFilters')?.addEventListener('click', function () {
         search.value = '';
         week.value = '';
         day.value = '';
@@ -457,7 +458,7 @@ document.addEventListener('DOMContentLoaded', function () {
         filterSchedules();
     });
 
-    document.getElementById('exportSchedule').addEventListener('click', function () {
+    document.getElementById('exportSchedule')?.addEventListener('click', function () {
         const headers = ['No', 'Hari/Tanggal', 'Jam', 'Waktu', 'Mata Pelajaran', 'Kelas', 'Ruang', 'Status KBM', 'Status Jurnal'];
 
         const visibleRows = rows.filter(row => row.style.display !== 'none');
@@ -488,15 +489,15 @@ document.addEventListener('DOMContentLoaded', function () {
         link.download = 'jadwal-mengajar.csv';
         link.click();
 
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     // Tombol dengan data-soon menggunakan toast dari layout utama.
     document.querySelectorAll('[data-soon]').forEach(button => {
         button.addEventListener('click', function () {
-            if (typeof window.showToast === 'function') {
-                window.showToast(this.dataset.soon + ' sedang dalam tahap pengembangan.');
-            }
+            const message = this.dataset.soon + ' sedang dalam tahap pengembangan.';
+            if (typeof window.showToast === 'function') window.showToast(message);
+            else window.alert(message);
         });
     });
 

@@ -7,31 +7,31 @@
     .journal-page { display: flex; flex-direction: column; gap: 16px; padding-bottom: 75px; }
     .journal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
     .journal-title { font-family: var(--font-heading); font-size: 25px; font-weight: 700; }
-    .journal-subtitle { margin-top: 4px; color: var(--color-neutral-600); font-size: 12px; }
+    .journal-subtitle { margin-top: 4px; color: var(--color-neutral-600); font-size: 13px; }
     .header-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .semester-tag, .waiting-tag { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .semester-tag, .waiting-tag { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .semester-tag { border: 1px solid var(--color-neutral-200); background: var(--color-primary-50); color: var(--color-primary-700); }
     .semester-tag span { width: 7px; height: 7px; border-radius: 50%; background: var(--color-success); }
     .waiting-tag { background: var(--color-warning-bg); color: #91620C; }
 
-    .notice { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid #CFE3F8; border-radius: 9px; background: #EEF6FF; color: #28618D; font-size: 11px; }
+    .notice { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid #CFE3F8; border-radius: 9px; background: #EEF6FF; color: #28618D; font-size: 13px; }
     .notice svg { width: 15px; height: 15px; flex-shrink: 0; }
 
     .journal-card { padding: 18px; }
     .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--color-neutral-200); }
     .card-heading h2 { font-family: var(--font-heading); font-size: 16px; font-weight: 700; }
-    .card-heading p { margin-top: 3px; color: var(--color-neutral-600); font-size: 10px; }
-    .heading-note { color: var(--color-neutral-500); font-size: 10px; white-space: nowrap; }
+    .card-heading p { margin-top: 3px; color: var(--color-neutral-600); font-size: 12px; }
+    .heading-note { color: var(--color-neutral-500); font-size: 12px; white-space: nowrap; }
 
     .session-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px 18px; }
-    .session-label { margin-bottom: 3px; color: var(--color-neutral-600); font-size: 10px; }
-    .session-value { color: var(--color-neutral-900); font-size: 11px; font-weight: 700; }
+    .session-label { margin-bottom: 3px; color: var(--color-neutral-600); font-size: 12px; }
+    .session-value { color: var(--color-neutral-900); font-size: 13px; font-weight: 700; }
 
     .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-    .field label { color: var(--color-neutral-800); font-size: 11px; font-weight: 700; }
+    .field label { color: var(--color-neutral-800); font-size: 13px; font-weight: 700; }
     .required { color: var(--color-error); }
-    .field-help { color: var(--color-neutral-500); font-size: 10px; line-height: 1.5; }
-    .field textarea, .field input, .field select { width: 100%; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-900); font: inherit; font-size: 11px; outline: none; }
+    .field-help { color: var(--color-neutral-500); font-size: 12px; line-height: 1.5; }
+    .field textarea, .field input, .field select { width: 100%; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-900); font: inherit; font-size: 13px; outline: none; }
     .field textarea { min-height: 65px; padding: 11px; resize: vertical; }
     .field input, .field select { height: 37px; padding: 0 11px; }
     .field textarea:focus, .field input:focus, .field select:focus { border-color: var(--color-primary-500); box-shadow: 0 0 0 2px rgba(45,154,104,.1); }
@@ -45,12 +45,12 @@
     .choice-input input { height: 100%; padding: 0; border: none; outline: none; box-shadow: none !important; }
     .choice-input input:focus { border: none; }
     .selected-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-    .selected-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--color-primary-50); color: var(--color-primary-700); font-size: 10px; font-weight: 600; }
+    .selected-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--color-primary-50); color: var(--color-primary-700); font-size: 12px; font-weight: 600; }
     .selected-tag button { padding: 0; border: none; background: transparent; color: inherit; font-size: 13px; cursor: pointer; }
 
     .attendance-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
     .attendance-stat { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 11px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: #FAFBFA; }
-    .attendance-stat span { color: var(--color-neutral-600); font-size: 10px; }
+    .attendance-stat span { color: var(--color-neutral-600); font-size: 12px; }
     .attendance-stat strong { font-family: var(--font-heading); font-size: 17px; }
     .green { color: var(--color-success); }
     .yellow { color: #91620C; }
@@ -58,17 +58,17 @@
     .red { color: var(--color-error); }
     .mini-table-wrap { overflow-x: auto; }
     .mini-table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    .mini-table th { padding: 9px; background: var(--color-neutral-100); color: var(--color-neutral-700); text-align: left; font-size: 10px; }
-    .mini-table td { padding: 9px; border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); font-size: 10px; }
-    .mini-status { display: inline-block; padding: 4px 7px; border-radius: 20px; background: var(--color-success-bg); color: var(--color-success); font-size: 9px; font-weight: 700; }
+    .mini-table th { padding: 11px 10px; background: var(--color-neutral-100); color: var(--color-neutral-700); text-align: left; font-size: 14px; }
+    .mini-table td { padding: 10px; border-bottom: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); font-size: 14px; }
+    .mini-status { display: inline-block; padding: 4px 7px; border-radius: 20px; background: var(--color-success-bg); color: var(--color-success); font-size: 12px; font-weight: 700; }
     .mini-status.izin { background: var(--color-info-bg); color: var(--color-info); }
     .mini-status.sakit { background: var(--color-warning-bg); color: #91620C; }
     .mini-status.alpa { background: var(--color-error-bg); color: var(--color-error); }
-    .btn-view { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid var(--color-neutral-200); border-radius: 7px; background: white; color: var(--color-neutral-800); font-size: 10px; font-weight: 600; text-decoration: none; }
+    .btn-view { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid var(--color-neutral-200); border-radius: 7px; background: white; color: var(--color-neutral-800); font-size: 12px; font-weight: 600; text-decoration: none; }
 
     .journal-footer { position: fixed; right: 0; bottom: 0; left: var(--sidebar-width); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 25px; border-top: 1px solid var(--color-neutral-200); background: rgba(255,255,255,.96); backdrop-filter: blur(8px); }
     .footer-actions { display: flex; align-items: center; gap: 9px; }
-    .btn-footer { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 13px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-800); font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn-footer { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 13px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-800); font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
     .btn-footer svg { width: 14px; height: 14px; }
     .btn-submit { border-color: var(--color-primary-600); background: var(--color-primary-600); color: white; }
     .btn-submit:hover { background: var(--color-primary-700); }
@@ -388,7 +388,14 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Hapus tag pilihan contoh ketika pengguna memilih nilai baru.
+    const form = document.getElementById('journalForm');
+    const refleksi = document.getElementById('refleksi');
+    const saveButton = document.getElementById('saveDraft');
+    const submitButton = document.getElementById('submitJournal');
+
+    if (!form) return;
+
+    // Hapus nilai pilihan contoh dari input dan tag yang terkait.
     document.querySelectorAll('[data-clear]').forEach(button => {
         button.addEventListener('click', function () {
             const field = document.getElementById(this.dataset.clear);
@@ -398,51 +405,79 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    const form = document.getElementById('journalForm');
+    // Filter pilihan TP agar hanya menampilkan tujuan sesuai CP terpilih.
+    const cpInput = document.getElementById('cp');
+    const tpInput = document.getElementById('tp');
+    const tpList = document.getElementById('tpOptions');
+    if (cpInput && tpInput && tpList) {
+        const allTpOptions = Array.from(tpList.options).map(option => ({
+            value: option.value,
+            text: option.textContent
+        }));
+
+        function filterTpOptions() {
+            const selectedCp = (cpInput.value.match(/CP-[A-Z]+-\d+/) || [])[0] || '';
+            const matching = allTpOptions.filter(option => !selectedCp || option.value.includes('[' + selectedCp + ']'));
+            tpList.replaceChildren();
+            matching.forEach(option => {
+                const element = document.createElement('option');
+                element.value = option.value;
+                tpList.appendChild(element);
+            });
+            if (tpInput.value && !matching.some(option => option.value === tpInput.value)) {
+                tpInput.value = '';
+            }
+        }
+        cpInput.addEventListener('input', filterTpOptions);
+        filterTpOptions();
+    }
 
     function getFormData() {
         const data = {};
         form.querySelectorAll('input, textarea, select').forEach(field => {
             if (field.name) data[field.name] = field.value;
         });
-        data.refleksi = document.getElementById('refleksi').value;
+        data.refleksi = refleksi ? refleksi.value : '';
         return data;
     }
 
-    document.getElementById('saveDraft').addEventListener('click', function () {
-        const draft = getFormData();
+    if (saveButton) {
+        saveButton.addEventListener('click', function () {
+            try {
+                localStorage.setItem('m3k-one-jurnal-draft', JSON.stringify(getFormData()));
+                alert('Draft jurnal berhasil disimpan di browser ini.');
+            } catch (error) {
+                alert('Browser tidak dapat menyimpan draft. Periksa pengaturan penyimpanan browser.');
+            }
+        });
+    }
 
-        // Demo: draft disimpan di penyimpanan browser.
-        try {
-            localStorage.setItem('m3k-one-jurnal-draft', JSON.stringify(draft));
-            alert('Draft jurnal berhasil disimpan di browser ini.');
-        } catch (error) {
-            alert('Browser tidak dapat menyimpan draft.');
-        }
-    });
-
-    // Memulihkan draft yang tersimpan di browser.
+    // Pulihkan draft jika tersedia.
     try {
         const saved = localStorage.getItem('m3k-one-jurnal-draft');
         if (saved) {
             const draft = JSON.parse(saved);
-            Object.keys(draft).forEach(key => {
-                const field = document.getElementById(key) || form.querySelector(`[name="${key}"]`);
-                if (field) field.value = draft[key];
-            });
+            if (draft && typeof draft === 'object') {
+                Object.keys(draft).forEach(key => {
+                    const field = key === 'refleksi'
+                        ? refleksi
+                        : (document.getElementById(key) || form.querySelector('[name="' + key.replace(/"/g, '\\"') + '"]'));
+                    if (field && typeof draft[key] === 'string') field.value = draft[key];
+                });
+                if (cpInput) cpInput.dispatchEvent(new Event('input'));
+            }
         }
     } catch (error) {
-        console.warn('Draft tidak dapat dibaca.');
+        console.warn('Draft tidak dapat dibaca atau formatnya tidak valid.');
     }
 
-    document.getElementById('submitJournal').addEventListener('click', function () {
-        if (!form.reportValidity()) return;
-
-        const confirmed = confirm('Apakah Anda yakin ingin mengirim jurnal mengajar ini?');
-        if (!confirmed) return;
-
-        alert('Form jurnal sudah lengkap. Fitur pengiriman permanen perlu dihubungkan ke controller dan database Laravel.');
-    });
+    if (submitButton) {
+        submitButton.addEventListener('click', function () {
+            if (!form.reportValidity()) return;
+            if (!confirm('Apakah Anda yakin ingin mengirim jurnal mengajar ini?')) return;
+            alert('Form jurnal sudah lengkap. Pengiriman permanen perlu dihubungkan ke controller dan database Laravel.');
+        });
+    }
 });
 </script>
 @endpush

@@ -125,7 +125,7 @@
     }
 
     .camera-status {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         color: var(--color-neutral-600);
         margin-top: 12px;
@@ -138,7 +138,7 @@
     }
 
     .simulation__title {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         color: var(--color-neutral-600);
         margin-bottom: 10px;
@@ -155,7 +155,7 @@
         border-radius: 8px;
         background: white;
         padding: 6px 12px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         cursor: pointer;
         transition: 0.2s;
@@ -465,8 +465,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const resultDesc = document.getElementById('resultDesc');
     const resultDetails = document.getElementById('resultDetails');
 
+    if (!startButton || !stopButton || !placeholder || !reader || !cameraStatus || !resultCard || !resultTitle || !resultDesc || !resultDetails) return;
+
     let scanner = null;
     let scanning = false;
+    let starting = false;
 
     function showResult(type, title, description, details = null) {
 
@@ -496,17 +499,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function stopScanning() {
 
-        if (scanner && scanning) {
+        const activeScanner = scanner;
+        scanner = null;
+        scanning = false;
+        starting = false;
+
+        if (activeScanner) {
             try {
-                await scanner.stop();
-                await scanner.clear();
+                if (activeScanner.getState && activeScanner.getState() === 2) {
+                    await activeScanner.stop();
+                }
+                await activeScanner.clear();
             } catch (error) {
                 console.error(error);
             }
         }
-
-        scanning = false;
-        scanner = null;
 
         reader.style.display = 'none';
         placeholder.style.display = 'block';
@@ -517,12 +524,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function startScanning() {
 
+        if (starting || scanning) return;
+
         if (typeof Html5Qrcode === 'undefined') {
             showResult('error', 'Library Kamera Tidak Tersedia',
                 'Gagal memuat library pemindaian QR Code.');
             return;
         }
 
+        starting = true;
         startButton.disabled = true;
         cameraStatus.textContent = 'Menghubungkan kamera...';
 
@@ -591,6 +601,7 @@ document.addEventListener('DOMContentLoaded', function () {
             );
 
             scanning = true;
+            starting = false;
 
             cameraStatus.textContent = 'Kamera aktif. Arahkan ke QR Code kelas.';
             stopButton.disabled = false;
@@ -602,6 +613,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             scanner = null;
             scanning = false;
+            starting = false;
 
             startButton.disabled = false;
             stopButton.disabled = true;
@@ -616,9 +628,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    startButton.addEventListener('click', startScanning);
+    if (startButton) startButton.addEventListener('click', startScanning);
 
-    stopButton.addEventListener('click', async function () {
+    if (stopButton) stopButton.addEventListener('click', async function () {
         await stopScanning();
         cameraStatus.textContent = 'Kamera telah dimatikan.';
     });
@@ -682,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         button.addEventListener('click', async function () {
 
-            if (scanning) {
+            if (scanning || starting) {
                 await stopScanning();
             }
 
@@ -692,6 +704,7 @@ document.addEventListener('DOMContentLoaded', function () {
             this.classList.add('active');
 
             const condition = conditions[this.dataset.condition];
+            if (!condition) return;
 
             showResult(
                 condition.type,

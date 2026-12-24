@@ -32,28 +32,28 @@
     .filter-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
     .search-box { display:flex; align-items:center; gap:9px; width:min(100%,450px); height:36px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; }
     .search-box svg { width:16px; height:16px; color:var(--color-neutral-600); flex-shrink:0; }
-    .search-box input { width:100%; border:0; outline:none; background:transparent; color:var(--color-neutral-900); font:inherit; font-size:11px; }
+    .search-box input { width:100%; border:0; outline:none; background:transparent; color:var(--color-neutral-900); font:inherit; font-size:13px; }
     .filter-right { display:flex; align-items:center; gap:10px; }
-    .showing-text { color:var(--color-neutral-600); font-size:11px; white-space:nowrap; }
+    .showing-text { color:var(--color-neutral-600); font-size:12px; white-space:nowrap; }
     .btn-reset { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; }
     .btn-reset svg { width:14px; height:14px; }
     .filter-selects { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
-    .filter-selects input, .filter-selects select { width:100%; height:35px; padding:0 10px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font:inherit; font-size:11px; outline:none; }
+    .filter-selects input, .filter-selects select { width:100%; height:35px; padding:0 10px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font:inherit; font-size:13px; outline:none; }
 
     .table-wrap { width:100%; overflow-x:auto; }
     .evaluation-table { width:100%; border-collapse:collapse; min-width:950px; }
-    .evaluation-table th { padding:13px 12px; background:var(--color-neutral-100); color:var(--color-neutral-800); text-align:left; font-size:11px; font-weight:700; white-space:nowrap; }
-    .evaluation-table td { padding:14px 12px; border-bottom:1px solid var(--color-neutral-200); color:var(--color-neutral-800); font-size:11px; vertical-align:middle; }
+    .evaluation-table th { padding:13px 12px; background:var(--color-neutral-100); color:var(--color-neutral-800); text-align:left; font-size:14px; font-weight:700; white-space:nowrap; }
+    .evaluation-table td { padding:14px 12px; border-bottom:1px solid var(--color-neutral-200); color:var(--color-neutral-800); font-size:14px; vertical-align:middle; }
     .evaluation-table tbody tr:hover { background:#FAFCFA; }
     .evaluation-table tbody tr:last-child td { border-bottom:0; }
     .material-cell { min-width:210px; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .status-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:20px; font-size:10px; font-weight:700; white-space:nowrap; }
+    .status-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; }
     .status-pill span { width:7px; height:7px; border-radius:50%; }
     .status-unread { background:var(--color-warning-bg); color:#91620C; }
     .status-unread span { background:#C58A16; }
     .status-read { background:var(--color-success-bg); color:var(--color-success); }
     .status-read span { background:var(--color-success); }
-    .btn-detail { display:inline-flex; align-items:center; justify-content:center; height:29px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:10px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn-detail { display:inline-flex; align-items:center; justify-content:center; height:32px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
     .empty-state { display:none; padding:35px; color:var(--color-neutral-600); text-align:center; font-size:12px; }
 
     .modal-backdrop { display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center; padding:20px; background:rgba(10,25,20,.45); }
@@ -65,9 +65,9 @@
     .detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
     .detail-item { display:flex; flex-direction:column; gap:5px; min-width:0; }
     .detail-item.full { grid-column:1/-1; }
-    .detail-label { color:var(--color-neutral-500); font-size:10px; }
+    .detail-label { color:var(--color-neutral-500); font-size:12px; }
     .detail-value { color:var(--color-neutral-900); font-size:12px; font-weight:600; line-height:1.6; }
-    .feedback-box { padding:13px; border:1px solid var(--color-neutral-200); border-radius:8px; background:#FAFBFA; color:var(--color-neutral-800); font-size:11px; line-height:1.7; }
+    .feedback-box { padding:13px; border:1px solid var(--color-neutral-200); border-radius:8px; background:#FAFBFA; color:var(--color-neutral-800); font-size:14px; line-height:1.7; }
     .modal-footer { display:flex; justify-content:flex-end; margin-top:20px; }
     .btn-close { height:36px; padding:0 14px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:11px; font-weight:600; cursor:pointer; }
 
@@ -375,153 +375,116 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const rows = Array.from(document.querySelectorAll('.evaluation-row'));
-
     const search = document.getElementById('searchEvaluation');
     const dateFrom = document.getElementById('dateFrom');
     const dateTo = document.getElementById('dateTo');
     const classFilter = document.getElementById('classFilter');
     const subjectFilter = document.getElementById('subjectFilter');
     const statusFilter = document.getElementById('statusFilter');
+    const showingText = document.getElementById('showingText');
+    const emptyState = document.getElementById('emptyEvaluation');
+    const modal = document.getElementById('evaluationModal');
 
     function parseDate(value) {
-        const months = {
-            Jan:'01', Feb:'02', Mar:'03', Apr:'04', Mei:'05',
-            Jun:'06', Jul:'07', Agu:'08', Sep:'09',
-            Okt:'10', Nov:'11', Des:'12'
-        };
-
-        const parts = value.split(' ');
-        if (parts.length !== 3) return '';
-
-        return `${parts[2]}-${months[parts[1]] || '01'}-${parts[0].padStart(2, '0')}`;
+        const months = { Jan:'01', Feb:'02', Mar:'03', Apr:'04', Mei:'05', Jun:'06', Jul:'07', Agu:'08', Sep:'09', Okt:'10', Nov:'11', Des:'12' };
+        const parts = String(value || '').trim().split(/\s+/);
+        if (parts.length !== 3 || !months[parts[1]]) return '';
+        return `${parts[2]}-${months[parts[1]]}-${parts[0].padStart(2, '0')}`;
     }
 
     function filterRows() {
-        const keyword = search.value.toLowerCase().trim();
+        const keyword = (search?.value || '').toLowerCase().trim();
+        const invalidRange = Boolean(dateFrom?.value && dateTo?.value && dateFrom.value > dateTo.value);
         let visible = 0;
-
         rows.forEach(row => {
             const date = parseDate(row.dataset.date);
-
-            const matchesSearch = row.dataset.search.includes(keyword);
-            const matchesClass = !classFilter.value || row.dataset.class === classFilter.value;
-            const matchesSubject = !subjectFilter.value || row.dataset.subject === subjectFilter.value;
-            const matchesStatus = !statusFilter.value || row.dataset.status === statusFilter.value;
-            const matchesFrom = !dateFrom.value || date >= dateFrom.value;
-            const matchesTo = !dateTo.value || date <= dateTo.value;
-
-            const matches = matchesSearch && matchesClass && matchesSubject &&
-                matchesStatus && matchesFrom && matchesTo;
-
+            const matches = !invalidRange &&
+                (row.dataset.search || '').includes(keyword) &&
+                (!classFilter?.value || row.dataset.class === classFilter.value) &&
+                (!subjectFilter?.value || row.dataset.subject === subjectFilter.value) &&
+                (!statusFilter?.value || row.dataset.status === statusFilter.value) &&
+                (!dateFrom?.value || (date && date >= dateFrom.value)) &&
+                (!dateTo?.value || (date && date <= dateTo.value));
             row.style.display = matches ? '' : 'none';
             if (matches) visible++;
         });
-
-        document.getElementById('showingText').textContent =
-            `Menampilkan ${visible} dari ${rows.length} catatan`;
-
-        document.getElementById('emptyEvaluation').style.display =
-            visible ? 'none' : 'block';
+        if (showingText) showingText.textContent = `Menampilkan ${visible} dari ${rows.length} catatan`;
+        if (emptyState) emptyState.style.display = visible ? 'none' : 'block';
     }
 
-    [search, dateFrom, dateTo, classFilter, subjectFilter, statusFilter].forEach(input => {
+    [search, dateFrom, dateTo, classFilter, subjectFilter, statusFilter].filter(Boolean).forEach(input => {
         input.addEventListener('input', filterRows);
         input.addEventListener('change', filterRows);
     });
 
-    document.getElementById('resetEvaluation').addEventListener('click', function () {
-        search.value = '';
-        dateFrom.value = '';
-        dateTo.value = '';
-        classFilter.value = '';
-        subjectFilter.value = '';
-        statusFilter.value = '';
+    document.getElementById('resetEvaluation')?.addEventListener('click', function () {
+        [search, dateFrom, dateTo, classFilter, subjectFilter, statusFilter].filter(Boolean).forEach(input => input.value = '');
         filterRows();
     });
 
-    const modal = document.getElementById('evaluationModal');
-
-    function closeModal() {
-        modal.classList.remove('show');
-    }
-
-    document.querySelectorAll('[data-close-modal]').forEach(button => {
-        button.addEventListener('click', closeModal);
-    });
-
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) closeModal();
-    });
+    function closeModal() { modal?.classList.remove('show'); }
+    document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', closeModal));
+    modal?.addEventListener('click', event => { if (event.target === modal) closeModal(); });
 
     document.querySelectorAll('.detail-button').forEach(button => {
         button.addEventListener('click', function () {
             const row = this.closest('tr');
-
-            document.getElementById('detailJournalDate').textContent = row.dataset.journalDate;
-            document.getElementById('detailEvaluationDate').textContent = row.dataset.date;
-            document.getElementById('detailSubject').textContent = row.dataset.subject;
-            document.getElementById('detailClass').textContent = row.dataset.class;
-            document.getElementById('detailMaterial').textContent = row.dataset.material;
-            document.getElementById('detailAdmin').textContent = row.dataset.admin;
-            document.getElementById('detailNote').textContent = row.dataset.note;
-
-            const status = document.createElement('span');
-            status.textContent = row.dataset.status;
-            status.className = 'status-pill ' + (
-                row.dataset.status === 'Sudah Dibaca' ? 'status-read' : 'status-unread'
-            );
-
-            document.getElementById('detailStatus').replaceChildren(status);
+            if (!row || !modal) return;
+            const values = {
+                detailJournalDate: row.dataset.journalDate,
+                detailEvaluationDate: row.dataset.date,
+                detailSubject: row.dataset.subject,
+                detailClass: row.dataset.class,
+                detailMaterial: row.dataset.material,
+                detailAdmin: row.dataset.admin,
+                detailNote: row.dataset.note
+            };
+            Object.entries(values).forEach(([id, value]) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value || '-';
+            });
+            const statusElement = document.getElementById('detailStatus');
+            if (statusElement) {
+                const statusBadge = document.createElement('span');
+                statusBadge.textContent = row.dataset.status || '-';
+                statusBadge.className = 'status-pill ' + (row.dataset.status === 'Sudah Dibaca' ? 'status-read' : 'status-unread');
+                statusElement.replaceChildren(statusBadge);
+            }
             modal.classList.add('show');
 
-            // Simulasi perubahan status setelah catatan dibuka.
+            // Status dibaca diperbarui pada tampilan halaman ini.
             if (row.dataset.status === 'Belum Dibaca') {
                 row.dataset.status = 'Sudah Dibaca';
-
                 const badge = row.querySelector('.status-pill');
-                badge.className = 'status-pill status-read';
-                badge.innerHTML = '<span></span>Sudah Dibaca';
-
-                document.getElementById('detailStatus').querySelector('.status-pill').className =
-                    'status-pill status-read';
-
+                if (badge) {
+                    badge.className = 'status-pill status-read';
+                    badge.replaceChildren(Object.assign(document.createElement('span'), {}), document.createTextNode('Sudah Dibaca'));
+                }
+                const detailBadge = statusElement?.querySelector('.status-pill');
+                if (detailBadge) detailBadge.className = 'status-pill status-read';
                 const remaining = rows.filter(item => item.dataset.status === 'Belum Dibaca').length;
-                document.querySelector('.stats-grid .stat-card:last-child .stat-value').textContent = remaining;
+                const unreadValue = document.querySelector('.stats-grid .stat-card:last-child .stat-value');
+                if (unreadValue) unreadValue.textContent = remaining;
+                filterRows();
             }
         });
     });
 
-    document.getElementById('exportEvaluation').addEventListener('click', function () {
-        const headers = [
-            'No', 'Tanggal Jurnal', 'Mata Pelajaran', 'Kelas',
-            'Materi Pokok', 'Tanggal Evaluasi', 'Status', 'Catatan Evaluasi'
-        ];
-
+    document.getElementById('exportEvaluation')?.addEventListener('click', function () {
+        const headers = ['No', 'Tanggal Jurnal', 'Mata Pelajaran', 'Kelas', 'Materi Pokok', 'Tanggal Evaluasi', 'Status', 'Catatan Evaluasi'];
         const visibleRows = rows.filter(row => row.style.display !== 'none');
-
-        const data = visibleRows.map((row, index) => [
-            index + 1,
-            row.dataset.journalDate,
-            row.dataset.subject,
-            row.dataset.class,
-            row.dataset.material,
-            row.dataset.date,
-            row.dataset.status,
-            row.dataset.note
-        ]);
-
+        const data = visibleRows.map((row, index) => [index + 1, row.dataset.journalDate, row.dataset.subject, row.dataset.class, row.dataset.material, row.dataset.date, row.dataset.status, row.dataset.note]);
         const escapeCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
         const csv = [headers, ...data].map(row => row.map(escapeCsv).join(';')).join('\n');
-
         const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-
         link.href = url;
         link.download = 'catatan-evaluasi.csv';
+        document.body.appendChild(link);
         link.click();
-
-        URL.revokeObjectURL(url);
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     filterRows();

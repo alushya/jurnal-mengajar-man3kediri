@@ -46,9 +46,9 @@
 
     .table-scroll { overflow-x: auto; }
     .table { width: 100%; border-collapse: collapse; }
-    .table th { padding: 13px 12px; text-align: left; font-size: 13px; font-weight: 600; background: var(--color-neutral-100); white-space: nowrap; }
-    .table td { padding: 12px; font-size: 12.5px; font-weight: 500; border-top: 1px solid var(--color-neutral-200); white-space: nowrap; }
-    .table .strong { font-size: 14px; font-weight: 700; }
+    .table th { padding: 13px 12px; text-align: left; font-size: 14px; font-weight: 600; background: var(--color-neutral-100); white-space: nowrap; }
+    .table td { padding: 12px; font-size: 14px; font-weight: 500; border-top: 1px solid var(--color-neutral-200); white-space: nowrap; }
+    .table .strong { font-size: inherit; font-weight: 700; }
     .table .right { text-align: right; }
     .sub { display: block; margin-top: 4px; font-size: 12px; color: var(--color-neutral-600); }
 

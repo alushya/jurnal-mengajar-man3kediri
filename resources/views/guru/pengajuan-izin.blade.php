@@ -36,19 +36,19 @@
     .filter-bar { display:grid; grid-template-columns:minmax(190px,2fr) minmax(115px,1fr) minmax(115px,1fr) minmax(150px,1.5fr) auto; gap:12px; padding:13px 20px; border-bottom:1px solid var(--color-neutral-200); }
     .search-box { display:flex; align-items:center; gap:9px; height:36px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; }
     .search-box svg { width:16px; height:16px; color:var(--color-neutral-600); flex-shrink:0; }
-    .search-box input { width:100%; border:0; outline:none; background:transparent; color:var(--color-neutral-900); font:inherit; font-size:11px; }
-    .filter-control { width:100%; height:36px; padding:0 10px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font:inherit; font-size:11px; outline:none; }
+    .search-box input { width:100%; border:0; outline:none; background:transparent; color:var(--color-neutral-900); font:inherit; font-size:13px; }
+    .filter-control { width:100%; height:36px; padding:0 10px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font:inherit; font-size:13px; outline:none; }
     .btn-reset { height:36px; padding:0 12px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:11px; font-weight:600; cursor:pointer; }
 
     .table-wrap { width:100%; overflow-x:auto; }
     .izin-table { width:100%; border-collapse:collapse; min-width:850px; }
-    .izin-table th { padding:13px 12px; background:var(--color-neutral-100); color:var(--color-neutral-800); text-align:left; font-size:11px; font-weight:700; white-space:nowrap; }
-    .izin-table td { padding:13px 12px; border-bottom:1px solid var(--color-neutral-200); color:var(--color-neutral-800); font-size:11px; vertical-align:middle; }
+    .izin-table th { padding:13px 12px; background:var(--color-neutral-100); color:var(--color-neutral-800); text-align:left; font-size:14px; font-weight:700; white-space:nowrap; }
+    .izin-table td { padding:13px 12px; border-bottom:1px solid var(--color-neutral-200); color:var(--color-neutral-800); font-size:14px; vertical-align:middle; }
     .izin-table tbody tr:hover { background:#FAFCFA; }
     .izin-table tbody tr:last-child td { border-bottom:0; }
     .schedule-cell { min-width:190px; max-width:230px; line-height:1.5; }
     .reason-cell { min-width:170px; max-width:220px; }
-    .status-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:20px; font-size:10px; font-weight:700; white-space:nowrap; }
+    .status-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; }
     .status-pill span { width:7px; height:7px; border-radius:50%; }
     .status-approved { background:var(--color-success-bg); color:var(--color-success); }
     .status-approved span { background:var(--color-success); }
@@ -56,7 +56,7 @@
     .status-waiting span { background:#C58A16; }
     .status-rejected { background:var(--color-error-bg); color:var(--color-error); }
     .status-rejected span { background:var(--color-error); }
-    .btn-detail { display:inline-flex; align-items:center; justify-content:center; height:29px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:10px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn-detail { display:inline-flex; align-items:center; justify-content:center; height:29px; padding:0 11px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
     .empty-state { display:none; padding:35px; color:var(--color-neutral-600); text-align:center; font-size:12px; }
 
     .modal-backdrop { display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center; padding:20px; background:rgba(10,25,20,.45); }
@@ -67,12 +67,12 @@
     .modal-close { width:30px; height:30px; border:0; border-radius:7px; background:var(--color-neutral-100); color:var(--color-neutral-700); font-size:19px; cursor:pointer; }
     .form-stack { display:flex; flex-direction:column; gap:14px; }
     .form-field { display:flex; flex-direction:column; gap:6px; }
-    .form-field label { color:var(--color-neutral-800); font-size:11px; font-weight:700; }
-    .form-field input, .form-field select, .form-field textarea { width:100%; padding:10px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-900); font:inherit; font-size:11px; outline:none; }
+    .form-field label { color:var(--color-neutral-800); font-size:13px; font-weight:700; }
+    .form-field input, .form-field select, .form-field textarea { width:100%; padding:10px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-900); font:inherit; font-size:13px; outline:none; }
     .form-field input, .form-field select { height:38px; }
     .form-field textarea { min-height:85px; resize:vertical; }
     .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color:var(--color-primary-500); }
-    .form-help { color:var(--color-neutral-500); font-size:10px; }
+    .form-help { color:var(--color-neutral-500); font-size:12px; }
     .modal-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; }
     .btn-secondary { height:36px; padding:0 13px; border:1px solid var(--color-neutral-200); border-radius:8px; background:white; color:var(--color-neutral-800); font-size:11px; font-weight:600; cursor:pointer; }
 
@@ -421,67 +421,65 @@ document.addEventListener('DOMContentLoaded', function () {
     const dateFrom = document.getElementById('dateFrom');
     const dateTo = document.getElementById('dateTo');
     const status = document.getElementById('statusFilter');
+    const emptyState = document.getElementById('emptyState');
 
     function parseDate(value) {
         const months = {
-            Jan: '01', Feb: '02', Mar: '03', Apr: '04',
-            Mei: '05', Jun: '06', Jul: '07', Agu: '08',
-            Sep: '09', Okt: '10', Nov: '11', Des: '12'
+            Jan: '01', Feb: '02', Mar: '03', Apr: '04', Mei: '05', Jun: '06',
+            Jul: '07', Agu: '08', Sep: '09', Okt: '10', Nov: '11', Des: '12'
         };
-
-        const parts = value.split(' ');
-        if (parts.length !== 3) return '';
-
-        return `${parts[2]}-${months[parts[1]] || '01'}-${parts[0].padStart(2, '0')}`;
+        const parts = String(value || '').trim().split(' ');
+        if (parts.length !== 3 || !months[parts[1]] || !/^\d{4}$/.test(parts[2]) || !/^\d{1,2}$/.test(parts[0])) return '';
+        return `${parts[2]}-${months[parts[1]]}-${parts[0].padStart(2, '0')}`;
     }
 
     function filterRows() {
+        const keyword = search ? search.value.toLowerCase().trim() : '';
+        const from = dateFrom ? dateFrom.value : '';
+        const to = dateTo ? dateTo.value : '';
+        const selectedStatus = status ? status.value : '';
+        const invalidRange = Boolean(from && to && from > to);
         let visible = 0;
-        const keyword = search.value.toLowerCase().trim();
 
         rows.forEach(row => {
             const date = parseDate(row.dataset.date);
-            const matchesSearch = row.dataset.search.includes(keyword);
-            const matchesStatus = !status.value || row.dataset.status === status.value;
-            const matchesFrom = !dateFrom.value || date >= dateFrom.value;
-            const matchesTo = !dateTo.value || date <= dateTo.value;
-
-            const matches = matchesSearch && matchesStatus && matchesFrom && matchesTo;
+            const matchesSearch = (row.dataset.search || '').includes(keyword);
+            const matchesStatus = !selectedStatus || row.dataset.status === selectedStatus;
+            const matchesFrom = !from || (date && date >= from);
+            const matchesTo = !to || (date && date <= to);
+            const matches = !invalidRange && matchesSearch && matchesStatus && matchesFrom && matchesTo;
             row.style.display = matches ? '' : 'none';
-
             if (matches) visible++;
         });
-
-        document.getElementById('emptyState').style.display = visible ? 'none' : 'block';
+        if (emptyState) emptyState.style.display = visible ? 'none' : 'block';
     }
 
-    [search, dateFrom, dateTo, status].forEach(input => {
+    [search, dateFrom, dateTo, status].filter(Boolean).forEach(input => {
         input.addEventListener('input', filterRows);
         input.addEventListener('change', filterRows);
     });
 
-    document.getElementById('resetFilter').addEventListener('click', function () {
-        search.value = '';
-        dateFrom.value = '';
-        dateTo.value = '';
-        status.value = '';
+    const resetButton = document.getElementById('resetFilter');
+    if (resetButton) resetButton.addEventListener('click', function () {
+        [search, dateFrom, dateTo, status].filter(Boolean).forEach(input => { input.value = ''; });
         filterRows();
     });
 
     function openModal(id) {
-        document.getElementById(id).classList.add('show');
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.add('show');
     }
-
     function closeModal(id) {
-        document.getElementById(id).classList.remove('show');
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('show');
     }
 
-    document.getElementById('openApply').addEventListener('click', () => openModal('applyModal'));
+    const openApply = document.getElementById('openApply');
+    if (openApply) openApply.addEventListener('click', () => openModal('applyModal'));
 
     document.querySelectorAll('[data-close]').forEach(button => {
         button.addEventListener('click', () => closeModal(button.dataset.close));
     });
-
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
         backdrop.addEventListener('click', function (event) {
             if (event.target === backdrop) closeModal(backdrop.id);
@@ -491,65 +489,64 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.detail-button').forEach(button => {
         button.addEventListener('click', function () {
             const row = this.closest('tr');
-
-            document.getElementById('detailSubmission').textContent = row.dataset.submission;
-            document.getElementById('detailDate').textContent = row.dataset.date;
-            document.getElementById('detailSchedule').textContent = row.dataset.schedule;
-            document.getElementById('detailReason').textContent = row.dataset.reason;
-            document.getElementById('detailDescription').textContent = row.dataset.detail;
-            document.getElementById('detailAdmin').textContent = row.dataset.admin;
-
-            const statusLabel = document.createElement('span');
-            statusLabel.textContent = row.dataset.status;
-            statusLabel.className = 'status-pill ' + (
-                row.dataset.status === 'Disetujui' ? 'status-approved' :
-                row.dataset.status === 'Ditolak' ? 'status-rejected' : 'status-waiting'
-            );
-
-            document.getElementById('detailStatus').replaceChildren(statusLabel);
+            if (!row) return;
+            const values = {
+                detailSubmission: row.dataset.submission,
+                detailDate: row.dataset.date,
+                detailSchedule: row.dataset.schedule,
+                detailReason: row.dataset.reason,
+                detailDescription: row.dataset.detail,
+                detailAdmin: row.dataset.admin
+            };
+            Object.entries(values).forEach(([id, value]) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value || '-';
+            });
+            const detailStatus = document.getElementById('detailStatus');
+            if (detailStatus) {
+                const statusLabel = document.createElement('span');
+                statusLabel.textContent = row.dataset.status || '-';
+                statusLabel.className = 'status-pill ' + (
+                    row.dataset.status === 'Disetujui' ? 'status-approved' :
+                    row.dataset.status === 'Ditolak' ? 'status-rejected' : 'status-waiting'
+                );
+                detailStatus.replaceChildren(statusLabel);
+            }
             openModal('detailModal');
         });
     });
 
-    document.getElementById('applyForm').addEventListener('submit', function (event) {
+    const applyForm = document.getElementById('applyForm');
+    if (applyForm) applyForm.addEventListener('submit', function (event) {
         event.preventDefault();
-
+        if (!this.reportValidity()) return;
         alert('Form pengajuan sudah terisi. Pengiriman permanen perlu dihubungkan ke controller dan database Laravel.');
-
         closeModal('applyModal');
         this.reset();
     });
 
-    document.getElementById('exportIzin').addEventListener('click', function () {
-        const headers = [
-            'No', 'Tanggal Pengajuan', 'Tanggal Izin',
-            'Jadwal Terdampak', 'Alasan Izin', 'Status'
-        ];
-
+    const exportButton = document.getElementById('exportIzin');
+    if (exportButton) exportButton.addEventListener('click', function () {
+        const headers = ['No', 'Tanggal Pengajuan', 'Tanggal Izin', 'Jadwal Terdampak', 'Alasan Izin', 'Status'];
         const visibleRows = rows.filter(row => row.style.display !== 'none');
-
         const data = visibleRows.map((row, index) => [
-            index + 1,
-            row.dataset.submission,
-            row.dataset.date,
-            row.dataset.schedule,
-            row.dataset.reason,
-            row.dataset.status
+            index + 1, row.dataset.submission, row.dataset.date,
+            row.dataset.schedule, row.dataset.reason, row.dataset.status
         ]);
-
         const escapeCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
         const csv = [headers, ...data].map(row => row.map(escapeCsv).join(';')).join('\n');
-
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-
         link.href = url;
         link.download = 'riwayat-pengajuan-izin.csv';
+        document.body.appendChild(link);
         link.click();
-
-        URL.revokeObjectURL(url);
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
+
+    filterRows();
 });
 </script>
 @endpush

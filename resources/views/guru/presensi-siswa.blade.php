@@ -44,21 +44,21 @@
 
     .table-wrap { width: 100%; overflow-x: auto; }
     .attendance-table { width: 100%; border-collapse: collapse; min-width: 850px; }
-    .attendance-table th { padding: 10px 12px; background: var(--color-neutral-100); color: var(--color-neutral-800); text-align: left; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .attendance-table td { padding: 8px 12px; border-top: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); font-size: 11.5px; vertical-align: middle; }
+    .attendance-table th { padding: 12px; background: var(--color-neutral-100); color: var(--color-neutral-800); text-align: left; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .attendance-table td { padding: 10px 12px; border-top: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); font-size: 14px; vertical-align: middle; }
     .attendance-table tbody tr:hover { background: #FAFCFA; }
     .attendance-table .number-cell { width: 42px; color: var(--color-neutral-600); }
     .attendance-table .nisn-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .attendance-table .name-cell { min-width: 170px; color: var(--color-neutral-950); font-weight: 600; }
     .attendance-table .gender-cell { white-space: nowrap; }
     .status-options { display: flex; align-items: center; gap: 5px; }
-    .status-option { min-width: 43px; height: 27px; padding: 0 8px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-800); font: inherit; font-size: 11px; cursor: pointer; transition: .15s ease; }
+    .status-option { min-width: 48px; height: 30px; padding: 0 9px; border: 1px solid var(--color-neutral-200); border-radius: 8px; background: white; color: var(--color-neutral-800); font: inherit; font-size: 12px; cursor: pointer; transition: .15s ease; }
     .status-option:hover { border-color: var(--color-neutral-400); background: var(--color-neutral-100); }
     .status-option.active[data-status="Hadir"] { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); font-weight: 700; }
     .status-option.active[data-status="Sakit"] { border-color: var(--color-warning); background: var(--color-warning-bg); color: #91620C; font-weight: 700; }
     .status-option.active[data-status="Izin"] { border-color: var(--color-info); background: var(--color-info-bg); color: var(--color-info); font-weight: 700; }
     .status-option.active[data-status="Alpa"] { border-color: var(--color-error); background: var(--color-error-bg); color: var(--color-error); font-weight: 700; }
-    .note-input { width: 100%; min-width: 150px; height: 27px; padding: 0 9px; border: 1px solid var(--color-neutral-200); border-radius: 8px; outline: none; background: white; color: var(--color-neutral-800); font: inherit; font-size: 11px; }
+    .note-input { width: 100%; min-width: 150px; height: 30px; padding: 0 9px; border: 1px solid var(--color-neutral-200); border-radius: 8px; outline: none; background: white; color: var(--color-neutral-800); font: inherit; font-size: 13px; }
     .note-input:focus { border-color: var(--color-primary-500); box-shadow: 0 0 0 2px rgba(45,154,104,.1); }
     .note-input::placeholder { color: var(--color-neutral-400); }
     .empty-search { display: none; padding: 28px; color: var(--color-neutral-600); text-align: center; font-size: 13px; }
@@ -282,6 +282,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const table = document.getElementById('studentTable');
+    if (!table) return;
     const rows = Array.from(table.querySelectorAll('.student-row'));
     const searchInput = document.getElementById('searchStudent');
 
@@ -306,13 +307,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         Object.keys(counts).forEach(key => {
-            countElements[key].textContent = counts[key];
+            if (countElements[key]) countElements[key].textContent = counts[key];
         });
 
-        document.getElementById('bottomWarning').textContent =
-            counts.Belum > 0
+        const warning = document.getElementById('bottomWarning');
+        if (warning) {
+            warning.textContent = counts.Belum > 0
                 ? `${counts.Belum} siswa belum memiliki status kehadiran.`
                 : 'Semua siswa sudah memiliki status kehadiran.';
+        }
     }
 
     function setStatus(row, status) {
@@ -335,11 +338,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    document.getElementById('markAllPresent').addEventListener('click', () => {
-        rows.forEach(row => setStatus(row, 'Hadir'));
-    });
+    const markAllButton = document.getElementById('markAllPresent');
+    if (markAllButton) {
+        markAllButton.addEventListener('click', () => {
+            rows.forEach(row => {
+                const input = row.querySelector('.status-input');
+                if (input) input.value = 'Hadir';
+                row.querySelectorAll('.status-option').forEach(button => {
+                    const active = button.dataset.status === 'Hadir';
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            });
+            updateCounts();
+        });
+    }
 
-    searchInput.addEventListener('input', function () {
+    if (searchInput) searchInput.addEventListener('input', function () {
         const keyword = this.value.toLowerCase().trim();
         let visible = 0;
 
@@ -352,14 +367,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (matches) visible++;
         });
 
-        document.getElementById('showingText').textContent =
-            `Menampilkan ${visible} dari ${rows.length} siswa`;
-
-        document.getElementById('emptySearch').style.display =
-            visible === 0 ? 'block' : 'none';
+        const showingText = document.getElementById('showingText');
+        const emptySearch = document.getElementById('emptySearch');
+        if (showingText) showingText.textContent = `Menampilkan ${visible} dari ${rows.length} siswa`;
+        if (emptySearch) emptySearch.style.display = visible === 0 ? 'block' : 'none';
     });
 
-    document.getElementById('saveAttendance').addEventListener('click', function () {
+    const saveButton = document.getElementById('saveAttendance');
+    if (saveButton) saveButton.addEventListener('click', function () {
         const belum = rows.filter(row => !row.querySelector('.status-input').value);
 
         if (belum.length > 0) {
@@ -371,7 +386,8 @@ document.addEventListener('DOMContentLoaded', function () {
         alert('Data presensi sudah lengkap. Hubungkan tombol ini ke endpoint penyimpanan presensi untuk menyimpan ke database.');
     });
 
-    document.getElementById('exportExcel').addEventListener('click', function () {
+    const exportButton = document.getElementById('exportExcel');
+    if (exportButton) exportButton.addEventListener('click', function () {
         const headers = ['No', 'NISN', 'Nama Siswa', 'Jenis Kelamin', 'Status Kehadiran', 'Keterangan'];
         const data = rows.map((row, index) => [
             index + 1,
@@ -392,7 +408,7 @@ document.addEventListener('DOMContentLoaded', function () {
         link.download = 'presensi-siswa.csv';
         link.click();
 
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     updateCounts();
