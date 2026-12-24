@@ -7,6 +7,7 @@
 @php($activeMenu = 'pengaturan')
 
 @section('content')
+
     <style>
         .settings-heading { margin-bottom: 24px; }
         .settings-heading h1 { font-family: var(--font-heading); font-size: 28px; font-weight: 700; color: var(--color-neutral-950); }
@@ -63,14 +64,45 @@
                 <div class="settings-panel-body">
                     <div class="settings-fields">
                         <label class="settings-field">
-                            Nama Pengguna
-                            <input type="text" value="{{ auth()->user()->nama_pengguna ?? '-' }}" readonly>
+                            Nama Lengkap
+                            <input type="text" value="{{ auth()->user()?->guru?->nama_guru ?? auth()->user()?->nama_pengguna ?? '-' }}" readonly>
+                        </label>
+                        <label class="settings-field">
+                            NIP
+                            <input type="text" value="{{ auth()->user()?->guru?->nip ?? '-' }}" readonly>
+                        </label>
+                        <label class="settings-field">
+                            Username
+                            <input type="text" value="{{ auth()->user()?->username ?? '-' }}" readonly>
                         </label>
                         <label class="settings-field">
                             Role Akun
-                            <input type="text" value="Wali Kelas" readonly>
+                            <input type="text" value="{{ auth()->user()?->role ?? '-' }}" readonly>
                             <small>Role akun tidak dapat diubah melalui halaman pengaturan.</small>
                         </label>
+                        <label class="settings-field">
+                            Status Akun
+                            <input type="text" value="{{ auth()->user()?->status_akun ?? '-' }}" readonly>
+                        </label>
+                    </div>
+                    <div style="margin-top:24px;">
+                        <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;">Informasi Kelas Binaan</h3>
+                        @if (auth()->user()?->guru && auth()->user()->guru->kelasWali->isNotEmpty())
+                            <div class="settings-fields">
+                                @foreach (auth()->user()->guru->kelasWali as $kelas)
+                                    <label class="settings-field">
+                                        Nama Kelas
+                                        <input type="text" value="{{ $kelas->nama_kelas ?? '-' }}" readonly>
+                                    </label>
+                                    <label class="settings-field">
+                                        Tingkat
+                                        <input type="text" value="{{ $kelas->tingkat ?? '-' }}" readonly>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @else
+                            <p style="font-size:13px;color:var(--color-neutral-600);">Belum ada data kelas binaan yang terhubung dengan akun ini.</p>
+                        @endif
                     </div>
                 </div>
             </div>

@@ -839,7 +839,7 @@
         $authUser = auth()->user();
         $displayName = $authUser?->nama_pengguna ?: 'Guru';
         // Wali Kelas tetap memiliki akses aktivitas Guru dan fitur khusus kelas perwalian.
-        $displayRole = 'Guru • Wali Kelas X A';
+        $displayRole = 'Guru • Wali Kelas';
         $words = preg_split('/\s+/', trim(preg_replace('/\b(Drs|Dr|Hj|H|M|S\.Pd|M\.Pd|S\.Si|M\.Ag|S\.Ag|M\.E)\.?/i', '', $displayName)));
         $words = array_values(array_filter($words));
         $initials = count($words) >= 2

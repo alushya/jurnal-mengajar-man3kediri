@@ -321,16 +321,8 @@
 
 @section('content')
     @php
-        $guruList = $guruList ?? [
-            ['id' => 1, 'nama' => 'Budi Santoso, S.Pd.', 'nip' => '198501012010011001', 'username' => 'budisantoso', 'mapel' => 'Informatika', 'telepon' => '081234567801', 'status' => 'Aktif'],
-            ['id' => 2, 'nama' => 'Siti Aminah, S.Pd.', 'nip' => '198702152011012002', 'username' => 'sitiaminah', 'mapel' => 'Matematika', 'telepon' => '081234567802', 'status' => 'Aktif'],
-            ['id' => 3, 'nama' => 'Ahmad Fauzi, S.Si.', 'nip' => '198905202012011003', 'username' => 'ahmadfauzi', 'mapel' => 'IPA', 'telepon' => '081234567803', 'status' => 'Tidak Aktif'],
-            ['id' => 4, 'nama' => 'Rina Wulandari, M.Pd.', 'nip' => '198809102014022001', 'username' => 'rinawulandari', 'mapel' => 'Bahasa Indonesia', 'telepon' => '081234567804', 'status' => 'Aktif'],
-            ['id' => 5, 'nama' => 'Hendra Wijaya, M.Si.', 'nip' => '198602182012121001', 'username' => 'hendrawijaya', 'mapel' => 'Kimia', 'telepon' => '081234567805', 'status' => 'Aktif'],
-            ['id' => 6, 'nama' => 'Nurul Hidayah, M.Ag.', 'nip' => '198511042011012007', 'username' => 'nurulhidayah', 'mapel' => 'Fikih', 'telepon' => '081234567806', 'status' => 'Aktif'],
-        ];
-
-        $mapelOptions = collect($guruList)->pluck('mapel')->unique()->sort()->values();
+        $guruList = $guruList ?? collect();
+        $mapelOptions = $mapelOptions ?? collect();
     @endphp
 
     {{-- Header Halaman --}}
@@ -347,7 +339,7 @@
                 <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <span id="total-guru-chip">Total Guru Terdaftar: {{ count($guruList) }}</span>
+            <span id="total-guru-chip">Total Guru Terdaftar: {{ $guruList->count() }}</span>
         </span>
     </section>
 
@@ -356,7 +348,7 @@
         <div class="card-head">
             <div class="card-title-group">
                 <h2 id="daftar-guru-heading" class="card-title">Daftar Data Guru</h2>
-                <span class="count-label" id="dg-count">Menampilkan {{ count($guruList) }} guru</span>
+                <span class="count-label" id="dg-count">Menampilkan {{ $guruList->count() }} guru</span>
             </div>
 
             <div class="card-actions">
@@ -369,7 +361,7 @@
                         <path d="M8 17h2"/>
                         <path d="M14 17h2"/>
                     </svg>
-                    <span>Unduh Excel</span>
+                    <span>Unduh CSV</span>
                 </button>
                 <button type="button" class="btn btn--primary" id="btn-tambah-guru">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -454,7 +446,7 @@
             <div class="page-size">
                 <span>Tampilkan</span>
                 <span class="page-size__box">10</span>
-                <span id="dg-footer-total">dari {{ count($guruList) }} guru</span>
+                <span id="dg-footer-total">dari {{ $guruList->count() }} guru</span>
             </div>
             <div class="pagination" aria-label="Navigasi halaman">
                 <button type="button" class="page-btn" disabled aria-disabled="true">Sebelumnya</button>
@@ -511,40 +503,38 @@
                     </svg>
                 </button>
             </div>
-            <form id="guru-form">
+            <form id="guru-form" method="POST" action="{{ route('admin.data-guru.store') }}">
+                @csrf
+                <input type="hidden" name="_method" id="f-method" value="POST">
                 <div class="modal__body">
                     <input type="hidden" id="f-id" value="">
                     <div class="form-grid">
                         <div class="form-field form-field--full">
                             <label for="f-nama" class="form-label">Nama Lengkap &amp; Gelar</label>
-                            <input id="f-nama" type="text" class="control" placeholder="Contoh: Drs. Ahmad Suryadi, M.Pd." required>
+                            <input id="f-nama" name="nama" type="text" class="control" placeholder="Contoh: Drs. Ahmad Suryadi, M.Pd." required>
                         </div>
                         <div class="form-field">
                             <label for="f-nip" class="form-label">NIP</label>
-                            <input id="f-nip" type="text" class="control" placeholder="18 digit NIP" inputmode="numeric" pattern="[0-9]{18}" maxlength="18" minlength="18" required>
+                            <input id="f-nip" name="nip" type="text" class="control" placeholder="18 digit NIP" inputmode="numeric" pattern="[0-9]{18}" maxlength="18" minlength="18" required>
                         </div>
                         <div class="form-field">
                             <label for="f-username" class="form-label">Username</label>
-                            <input id="f-username" type="text" class="control" placeholder="Contoh: ahmadsuryadi" required>
+                            <input id="f-username" name="username" type="text" class="control" placeholder="Contoh: ahmadsuryadi" required>
                         </div>
-                        <div class="form-field">
-                            <label for="f-mapel" class="form-label">Mata Pelajaran</label>
-                            <input id="f-mapel" type="text" class="control" placeholder="Contoh: Matematika" required>
-                        </div>
-                        <div class="form-field">
-                            <label for="f-telepon" class="form-label">No. Telepon</label>
-                            <input id="f-telepon" type="text" class="control" placeholder="08xxxxxxxxxx">
+                        <div class="form-field form-field--full">
+                            <span class="form-label">Mata Pelajaran</span>
+                            <span class="form-hint">Mata pelajaran akan muncul otomatis berdasarkan jadwal mengajar yang dibuat pada menu Jadwal Pelajaran.</span>
                         </div>
                         <div class="form-field">
                             <label for="f-status" class="form-label">Status Akun</label>
-                            <select id="f-status" class="control">
+                            <select id="f-status" name="status" class="control">
                                 <option value="Aktif">Aktif</option>
                                 <option value="Tidak Aktif">Tidak Aktif</option>
                             </select>
                         </div>
                         <div class="form-field">
                             <label for="f-password" class="form-label">Password Akun</label>
-                            <input id="f-password" type="password" class="control" placeholder="Minimal 6 karakter">
+                            <input id="f-password" name="password" type="password" class="control" placeholder="Minimal 6 karakter">
                             <span class="form-hint" id="f-password-hint">Kosongkan jika tidak ingin mengubah password.</span>
                         </div>
                     </div>
@@ -750,6 +740,7 @@
                 document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Data Guru' : 'Tambah Guru';
                 document.getElementById('f-submit-btn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Guru';
                 document.getElementById('f-password-hint').style.display = isEdit ? 'block' : 'none';
+                document.getElementById('f-password').required = !isEdit;
                 document.getElementById('f-password').value = '';
 
                 if (isEdit) {
@@ -759,8 +750,8 @@
                     document.getElementById('f-nama').value = g.nama;
                     document.getElementById('f-nip').value = g.nip;
                     document.getElementById('f-username').value = g.username;
-                    document.getElementById('f-mapel').value = g.mapel;
-                    document.getElementById('f-telepon').value = g.telepon;
+                    
+                    
                     document.getElementById('f-status').value = g.status;
                 } else {
                     document.getElementById('guru-form').reset();
@@ -785,6 +776,20 @@
                 if (activeDetailId) openForm(activeDetailId);
             });
 
+            document.getElementById('guru-form')?.addEventListener('submit', function () {
+                const idVal = document.getElementById('f-id').value;
+                const form = this;
+                if (idVal) {
+                    form.action = @json(url('/admin/data-guru')) + '/' + encodeURIComponent(idVal);
+                    document.getElementById('f-method').value = 'PUT';
+                } else {
+                    form.action = @json(route('admin.data-guru.store'));
+                    document.getElementById('f-method').value = 'POST';
+                }
+            });
+
+            /* Legacy client-side submit handler removed: persistence is handled by Laravel. */
+            /*
             document.getElementById('guru-form')?.addEventListener('submit', function (e) {
                 e.preventDefault();
                 const idVal = document.getElementById('f-id').value;
@@ -824,6 +829,7 @@
                 renderTable();
                 closeModal('form-modal');
             });
+            */
 
             [searchInput, mapelSelect, statusSelect].forEach(el => {
                 if (!el) return;

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\PengaturanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Http\Controllers\Admin\DataGuruController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -55,9 +56,10 @@ Route::middleware(['auth', 'role:Admin'])
             return view('admin.pengajuan-izin');
         })->name('pengajuan-izin');
 
-        Route::get('/data-guru', function () {
-            return view('admin.data-guru');
-        })->name('data-guru');
+        Route::get('/data-guru', [DataGuruController::class, 'index'])->name('data-guru');
+        Route::post('/data-guru', [DataGuruController::class, 'store'])->name('data-guru.store');
+        Route::put('/data-guru/{guru}', [DataGuruController::class, 'update'])->name('data-guru.update');
+        Route::delete('/data-guru/{guru}', [DataGuruController::class, 'destroy'])->name('data-guru.destroy');
 
         Route::get('/data-siswa', function () {
             return view('admin.data-siswa');
