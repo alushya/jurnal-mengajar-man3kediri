@@ -29,7 +29,7 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:11px;
+        font-size:12px;
         font-weight:500;
         white-space:nowrap;
     }
@@ -47,9 +47,9 @@
         padding:16px;
     }
 
-    .stat-label { color:var(--muted); font-size:11px; }
+    .stat-label { color:var(--muted); font-size:12px; }
     .stat-number { margin-top:8px; font-family:var(--font-heading); font-size:27px; font-weight:700; }
-    .stat-description { margin-top:5px; color:var(--muted); font-size:10px; }
+    .stat-description { margin-top:5px; color:var(--muted); font-size:12px; }
 
     .stat-icon {
         display:flex;
@@ -76,7 +76,7 @@
     }
 
     .section-heading h2 { font-family:var(--font-heading); font-size:17px; font-weight:700; }
-    .section-heading p { margin-top:4px; color:var(--muted); font-size:10px; line-height:1.5; }
+    .section-heading p { margin-top:4px; color:var(--muted); font-size:12px; line-height:1.5; }
 
     .section-heading .badge { flex-shrink:0; }
 
@@ -111,7 +111,7 @@
         border-radius:20px;
         background:#F0F4F1;
         color:#53615A;
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -153,14 +153,14 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:12px;
         outline:none;
     }
 
     .filter-control:focus { border-color:var(--primary); }
     .filter-date { min-width:170px; }
     .filter-spacer { flex:1; }
-    .showing-text { color:var(--muted); font-size:10px; white-space:nowrap; }
+    .showing-text { color:var(--muted); font-size:12px; white-space:nowrap; }
 
     .btn-reset {
         display:inline-flex;
@@ -173,7 +173,7 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -192,7 +192,7 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -206,7 +206,7 @@
         border-radius:20px;
         background:#EDF4FA;
         color:#2876AD;
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -224,7 +224,7 @@
         padding:30px;
         color:var(--muted);
         text-align:center;
-        font-size:11px;
+        font-size:12px;
     }
 
     .modal-backdrop {
@@ -275,7 +275,7 @@
     .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
     .detail-item { display:flex; flex-direction:column; gap:5px; }
     .detail-item.full { grid-column:1/-1; }
-    .detail-label { color:var(--muted); font-size:10px; }
+    .detail-label { color:var(--muted); font-size:12px; }
     .detail-value { color:var(--text); font-size:12px; font-weight:600; line-height:1.6; }
 
     .task-box {
@@ -284,7 +284,7 @@
         border-radius:8px;
         background:#F8FAF8;
         color:#4D5952;
-        font-size:11px;
+        font-size:12px;
         line-height:1.7;
     }
 
@@ -296,7 +296,7 @@
         background:#F8FAF8;
     }
     .detail-task-title { color:var(--text); font-size:12px; font-weight:700; margin-bottom:6px; }
-    .detail-task-meta { color:var(--muted); font-size:11px; margin-bottom:6px; }
+    .detail-task-meta { color:var(--muted); font-size:12px; margin-bottom:6px; }
     .detail-task-description { color:#4D5952; font-size:12px; line-height:1.7; }
 
     .modal-footer { display:flex; justify-content:flex-end; margin-top:18px; }
@@ -488,6 +488,7 @@
                             data-date="{{ $guru['tanggal'] }}"
                             data-reason="{{ $guru['alasan'] }}"
                             data-classes="{{ $guru['kelas'] }}"
+                            data-count="{{ $guru['jumlah'] }}"
                             data-schedule="{{ $guru['jadwal'] }}"
                             data-description="{{ $guru['keterangan'] }}">
                             <td>{{ $index + 1 }}</td>
@@ -671,144 +672,159 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const scheduleRows = Array.from(document.querySelectorAll('.schedule-row'));
+    const teacherRows = Array.from(document.querySelectorAll('.teacher-row'));
     const dateFilter = document.getElementById('dateFilter');
     const classFilter = document.getElementById('classFilter');
     const teacherFilter = document.getElementById('teacherFilter');
+    const showingText = document.getElementById('showingText');
+    const emptySchedule = document.getElementById('emptySchedule');
+    const resetButton = document.getElementById('resetFilter');
+    const exportButton = document.getElementById('exportSchedule');
+    const modal = document.getElementById('teacherModal');
+
+    function teacherIsOnLeave(name, selectedDate) {
+        const teacher = teacherRows.find(row => row.dataset.name === name);
+        if (!teacher || !selectedDate) return false;
+        return selectedDate >= teacher.dataset.leaveStart &&
+            selectedDate <= teacher.dataset.leaveEnd &&
+            teacher.dataset.status === 'Disetujui';
+    }
 
     function filterSchedule() {
+        const selectedDate = dateFilter ? dateFilter.value : '';
+        const selectedClass = classFilter ? classFilter.value : '';
+        const selectedTeacher = teacherFilter ? teacherFilter.value : '';
         let visible = 0;
 
         scheduleRows.forEach(row => {
-            const matchesClass = !classFilter.value || row.dataset.class === classFilter.value;
-            const matchesTeacher = !teacherFilter.value || row.dataset.teacher === teacherFilter.value;
-
-            // Data contoh hanya menggambarkan tanggal yang sedang ditampilkan.
-            const matchesDate = !!dateFilter.value;
-
-            const show = matchesClass && matchesTeacher && matchesDate;
+            const matchesDate = teacherIsOnLeave(row.dataset.teacher, selectedDate);
+            const matchesClass = !selectedClass || row.dataset.class === selectedClass;
+            const matchesTeacher = !selectedTeacher || row.dataset.teacher === selectedTeacher;
+            const show = matchesDate && matchesClass && matchesTeacher;
             row.style.display = show ? '' : 'none';
-
             if (show) visible++;
         });
 
-        document.getElementById('showingText').textContent =
-            `Menampilkan ${visible} dari ${scheduleRows.length} jadwal`;
+        teacherRows.forEach(row => {
+            row.style.display = teacherIsOnLeave(row.dataset.name, selectedDate) ? '' : 'none';
+        });
 
-        document.getElementById('emptySchedule').style.display =
-            visible ? 'none' : 'block';
+        if (showingText) {
+            showingText.textContent = `Menampilkan ${visible} dari ${scheduleRows.length} jadwal`;
+        }
+        if (emptySchedule) emptySchedule.style.display = visible ? 'none' : 'block';
     }
 
-    [dateFilter, classFilter, teacherFilter].forEach(input => {
+    [dateFilter, classFilter, teacherFilter].filter(Boolean).forEach(input => {
         input.addEventListener('change', filterSchedule);
     });
 
-    document.getElementById('resetFilter').addEventListener('click', function () {
-        dateFilter.value = '{{ now("Asia/Jakarta")->format("Y-m-d") }}';
-        classFilter.value = '';
-        teacherFilter.value = '';
-        filterSchedule();
-    });
-
-    // Modal detail guru izin
-    const modal = document.getElementById('teacherModal');
+    if (resetButton) {
+        resetButton.addEventListener('click', function () {
+            if (dateFilter) dateFilter.value = '{{ now("Asia/Jakarta")->format("Y-m-d") }}';
+            if (classFilter) classFilter.value = '';
+            if (teacherFilter) teacherFilter.value = '';
+            filterSchedule();
+        });
+    }
 
     document.querySelectorAll('.teacher-detail').forEach(button => {
         button.addEventListener('click', function () {
             const row = this.closest('.teacher-row');
+            if (!row || !modal) return;
 
-            document.getElementById('detailName').textContent = row.dataset.name;
-            document.getElementById('detailNip').textContent = row.dataset.nip;
-            document.getElementById('detailSubject').textContent = row.dataset.subject;
-            document.getElementById('detailSubmission').textContent = row.dataset.submission;
-            document.getElementById('detailStart').textContent = row.dataset.leaveStart;
-            document.getElementById('detailEnd').textContent = row.dataset.leaveEnd;
-            document.getElementById('detailCount').textContent = row.dataset.count + ' Jadwal';
-            document.getElementById('detailClasses').textContent = row.dataset.classes;
-            document.getElementById('detailReason').textContent = row.dataset.reason;
-            document.getElementById('detailDescription').textContent = row.dataset.description;
-            document.getElementById('detailStatus').textContent = row.dataset.status;
+            const fields = {
+                detailName: row.dataset.name,
+                detailNip: row.dataset.nip,
+                detailSubject: row.dataset.subject,
+                detailSubmission: row.dataset.submission,
+                detailStart: row.dataset.leaveStart,
+                detailEnd: row.dataset.leaveEnd,
+                detailCount: `${row.dataset.count || '0'} Jadwal`,
+                detailClasses: row.dataset.classes,
+                detailReason: row.dataset.reason,
+                detailDescription: row.dataset.description,
+                detailStatus: row.dataset.status
+            };
+            Object.entries(fields).forEach(([id, value]) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value || '-';
+            });
 
-            // Ambil tugas dari jadwal terdampak milik guru yang sedang dibuka.
-            const relatedSchedules = scheduleRows.filter(schedule =>
-                schedule.dataset.teacher === row.dataset.name
-            );
             const taskContainer = document.getElementById('detailTasks');
-            taskContainer.replaceChildren();
+            if (taskContainer) {
+                taskContainer.replaceChildren();
+                const relatedSchedules = scheduleRows.filter(schedule =>
+                    schedule.dataset.teacher === row.dataset.name &&
+                    schedule.dataset.teacher &&
+                    teacherIsOnLeave(row.dataset.name, dateFilter ? dateFilter.value : '')
+                );
 
-            if (relatedSchedules.length) {
-                relatedSchedules.forEach(schedule => {
-                    const card = document.createElement('div');
-                    card.className = 'detail-task-card';
-
-                    const title = document.createElement('div');
-                    title.className = 'detail-task-title';
-                    title.textContent = `${schedule.dataset.class} — ${schedule.dataset.subject}`;
-
-                    const meta = document.createElement('div');
-                    meta.className = 'detail-task-meta';
-                    meta.textContent = `${schedule.dataset.time} | ${schedule.dataset.period} | ${schedule.dataset.room}`;
-
-                    const description = document.createElement('div');
-                    description.className = 'detail-task-description';
-                    description.textContent = schedule.dataset.task;
-
-                    card.append(title, meta, description);
-                    taskContainer.appendChild(card);
-                });
-            } else {
-                const empty = document.createElement('div');
-                empty.className = 'task-box';
-                empty.textContent = 'Belum ada informasi tugas untuk guru ini.';
-                taskContainer.appendChild(empty);
+                if (relatedSchedules.length) {
+                    relatedSchedules.forEach(schedule => {
+                        const card = document.createElement('div');
+                        card.className = 'detail-task-card';
+                        const title = document.createElement('div');
+                        title.className = 'detail-task-title';
+                        title.textContent = `${schedule.dataset.class} — ${schedule.dataset.subject}`;
+                        const meta = document.createElement('div');
+                        meta.className = 'detail-task-meta';
+                        meta.textContent = `${schedule.dataset.time} | ${schedule.dataset.period} | ${schedule.dataset.room}`;
+                        const description = document.createElement('div');
+                        description.className = 'detail-task-description';
+                        description.textContent = schedule.dataset.task;
+                        card.append(title, meta, description);
+                        taskContainer.appendChild(card);
+                    });
+                } else {
+                    const empty = document.createElement('div');
+                    empty.className = 'task-box';
+                    empty.textContent = 'Belum ada informasi tugas untuk tanggal yang dipilih.';
+                    taskContainer.appendChild(empty);
+                }
             }
-
             modal.classList.add('show');
         });
     });
 
     document.querySelectorAll('[data-close-modal]').forEach(button => {
-        button.addEventListener('click', () => modal.classList.remove('show'));
+        button.addEventListener('click', () => modal && modal.classList.remove('show'));
     });
 
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) modal.classList.remove('show');
-    });
+    if (modal) {
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) modal.classList.remove('show');
+        });
+    }
 
-    // Ekspor jadwal yang sedang tampil ke CSV (dapat dibuka di Excel).
-    document.getElementById('exportSchedule').addEventListener('click', function () {
-        const headers = [
-            'Waktu', 'Jam Ke', 'Kelas', 'Ruang',
-            'Mata Pelajaran', 'Guru yang Izin', 'Informasi Tugas', 'Status'
-        ];
-
-        const visibleRows = scheduleRows.filter(row => row.style.display !== 'none');
-
-        const data = visibleRows.map(row => [
-            row.dataset.time,
-            row.dataset.period,
-            row.dataset.class,
-            row.dataset.room,
-            row.dataset.subject,
-            row.dataset.teacher,
-            row.dataset.task,
-            'Izin Disetujui'
-        ]);
-
-        const escapeCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
-        const csv = [headers, ...data]
-            .map(row => row.map(escapeCsv).join(';'))
-            .join('\n');
-
-        const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'});
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-
-        link.href = url;
-        link.download = 'jadwal-kelas-terdampak.csv';
-        link.click();
-
-        URL.revokeObjectURL(url);
-    });
+    if (exportButton) {
+        exportButton.addEventListener('click', function () {
+            const headers = [
+                'Waktu', 'Jam Ke', 'Kelas', 'Ruang',
+                'Mata Pelajaran', 'Guru yang Izin', 'Informasi Tugas', 'Status'
+            ];
+            const visibleRows = scheduleRows.filter(row => row.style.display !== 'none');
+            if (!visibleRows.length) {
+                window.alert('Tidak ada jadwal untuk diekspor berdasarkan filter yang dipilih.');
+                return;
+            }
+            const data = visibleRows.map(row => [
+                row.dataset.time, row.dataset.period, row.dataset.class, row.dataset.room,
+                row.dataset.subject, row.dataset.teacher, row.dataset.task, 'Izin Disetujui'
+            ]);
+            const escapeCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+            const csv = [headers, ...data].map(row => row.map(escapeCsv).join(';')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'jadwal-kelas-terdampak.csv';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+    }
 
     filterSchedule();
 });

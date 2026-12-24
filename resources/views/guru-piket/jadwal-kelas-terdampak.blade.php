@@ -21,7 +21,8 @@
     ];
 
     $jumlahJadwal = count($jadwalTerdampak);
-    $jumlahHariIni = collect($jadwalTerdampak)->where('tanggal', '2026-12-23')->count();
+    $tanggalHariIni = now()->toDateString();
+    $jumlahHariIni = collect($jadwalTerdampak)->where('tanggal', $tanggalHariIni)->count();
     $jumlahKelas = collect($jadwalTerdampak)->pluck('kelas')->unique()->count();
     $jumlahGuru = collect($jadwalTerdampak)->pluck('guru')->unique()->count();
 @endphp
@@ -220,7 +221,13 @@
                 <h2>Daftar Jadwal Kelas Terdampak</h2>
                 <p>Hanya menampilkan jadwal pelajaran yang terdampak oleh pengajuan izin berstatus Disetujui.</p>
             </div>
-            <button type="button" class="jt-btn" id="jtExport">⇩ Unduh Excel</button>
+            <button type="button" class="jt-btn" id="jtExport" aria-label="Unduh data jadwal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;flex-shrink:0">
+                    <path d="M12 3v12m0 0 4-4m-4 4-4-4"/>
+                    <path d="M5 17v3h14v-3"/>
+                </svg>
+                Unduh Excel
+            </button>
         </div>
 
         <div class="jt-toolbar">
@@ -356,13 +363,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const emptyRow = document.getElementById('jtEmpty');
 
     function applyFilters() {
+        if (!search || !startDate || !endDate || !classFilter || !subjectFilter || !teacherFilter || !statusFilter || !emptyRow) return;
         const keyword = search.value.toLowerCase().trim();
+        const invalidRange = Boolean(startDate.value && endDate.value && startDate.value > endDate.value);
         let visible = 0;
 
         rows.forEach(row => {
             const date = row.dataset.date;
-            const matches =
-                row.dataset.search.includes(keyword) &&
+            const matches = !invalidRange &&
+                (row.dataset.search || '').includes(keyword) &&
                 (!startDate.value || date >= startDate.value) &&
                 (!endDate.value || date <= endDate.value) &&
                 (!classFilter.value || row.dataset.class === classFilter.value) &&
@@ -379,19 +388,22 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         emptyRow.style.display = visible ? 'none' : '';
-        document.getElementById('jtResultCount').textContent =
-            `Menampilkan ${visible} dari ${rows.length} jadwal`;
-        document.getElementById('jtPaginationInfo').textContent =
-            `Menampilkan ${visible} data jadwal`;
+        const resultCount = document.getElementById('jtResultCount');
+        const paginationInfo = document.getElementById('jtPaginationInfo');
+        if (resultCount) resultCount.textContent = invalidRange
+            ? 'Rentang tanggal tidak valid' : `Menampilkan ${visible} dari ${rows.length} jadwal`;
+        if (paginationInfo) paginationInfo.textContent = `Menampilkan ${visible} data jadwal`;
     }
 
     [search, startDate, endDate, classFilter, subjectFilter, teacherFilter, statusFilter]
+        .filter(Boolean)
         .forEach(element => {
             element.addEventListener('input', applyFilters);
             element.addEventListener('change', applyFilters);
         });
 
-    document.getElementById('jtReset').addEventListener('click', function () {
+    const resetButton = document.getElementById('jtReset');
+    if (resetButton) resetButton.addEventListener('click', function () {
         search.value = '';
         startDate.value = '';
         endDate.value = '';
@@ -402,7 +414,8 @@ document.addEventListener('DOMContentLoaded', function () {
         applyFilters();
     });
 
-    document.getElementById('jtExport').addEventListener('click', function () {
+    const exportButton = document.getElementById('jtExport');
+    if (exportButton) exportButton.addEventListener('click', function () {
         const visibleRows = rows.filter(row => row.style.display !== 'none');
         const headers = ['No', 'Tanggal', 'Waktu', 'Jam Ke', 'Kelas', 'Ruang', 'Mata Pelajaran', 'Guru yang Izin', 'Status'];
 
@@ -433,14 +446,23 @@ document.addEventListener('DOMContentLoaded', function () {
         link.download = 'jadwal-kelas-terdampak.csv';
         link.click();
 
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     applyFilters();
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') jtCloseDetail();
+    });
 });
 
 function jtShowDetail(button) {
-    const data = JSON.parse(button.dataset.detail);
+    if (!button) return;
+    let data;
+    try { data = JSON.parse(button.dataset.detail || '{}'); }
+    catch (error) { console.error('Data detail jadwal tidak valid.', error); return; }
+    const detailContent = document.getElementById('jtDetailContent');
+    const modal = document.getElementById('jtModal');
+    if (!detailContent || !modal) return;
     const fields = [
         ['Tanggal', new Date(data.tanggal + 'T00:00:00').toLocaleDateString('id-ID', {
             weekday:'long', day:'2-digit', month:'long', year:'numeric'
@@ -454,7 +476,7 @@ function jtShowDetail(button) {
         ['Status Pengajuan', data.status]
     ];
 
-    document.getElementById('jtDetailContent').innerHTML = fields.map(([label, value]) => `
+    detailContent.innerHTML = fields.map(([label, value]) => `
         <div class="jt-detail-item">
             <small>${label}</small>
             <strong>${String(value).replace(/[&<>"']/g, char => ({
@@ -463,11 +485,12 @@ function jtShowDetail(button) {
         </div>
     `).join('');
 
-    document.getElementById('jtModal').classList.add('show');
+    modal.classList.add('show');
 }
 
 function jtCloseDetail() {
-    document.getElementById('jtModal').classList.remove('show');
+    const modal = document.getElementById('jtModal');
+    if (modal) modal.classList.remove('show');
 }
 </script>
 @endsection

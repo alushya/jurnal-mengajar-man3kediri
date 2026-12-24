@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\PengaturanController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -91,7 +93,6 @@ Route::middleware(['auth', 'role:Guru'])
     ->prefix('guru')
     ->name('guru.')
     ->group(function () {
-
         Route::get('/dashboard', function () {
             return view('guru.dashboard');
         })->name('dashboard');
@@ -119,7 +120,6 @@ Route::middleware(['auth', 'role:Guru'])
         Route::get('/catatan-evaluasi', function () {
             return view('guru.catatan-evaluasi');
         })->name('catatan-evaluasi');
-
     });
 
 // Halaman Guru Piket
@@ -127,22 +127,39 @@ Route::middleware(['auth', 'role:Guru Piket'])
     ->prefix('guru-piket')
     ->name('guru-piket.')
     ->group(function () {
-
-        // Dashboard Guru Piket
         Route::get('/dashboard', function () {
             return view('guru-piket.dashboard');
         })->name('dashboard');
 
-        // Informasi Guru Izin
         Route::get('/informasi-guru-izin', function () {
             return view('guru-piket.informasi-guru-izin');
         })->name('informasi-guru-izin');
 
-        // Jadwal Kelas Terdampak
         Route::get('/jadwal-kelas-terdampak', function () {
             return view('guru-piket.jadwal-kelas-terdampak');
         })->name('jadwal-kelas-terdampak');
 
+        // Profil dan pengaturan Guru Piket
+        Route::get('/profil', function () {
+            return view('guru-piket.profil');
+        })->name('profil');
+
+        Route::get('/pengaturan', function () {
+            return view('guru-piket.pengaturan');
+        })->name('pengaturan');
+
+        Route::put('/pengaturan/password', function (Request $request) {
+            $request->validate([
+                'current_password' => ['required', 'current_password'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+            ]);
+
+            $request->user()->update([
+                'password' => Hash::make($request->password),
+            ]);
+
+            return back()->with('status', 'Password berhasil diperbarui.');
+        })->name('pengaturan.password');
     });
 
 // Halaman khusus Wali Kelas
@@ -150,20 +167,15 @@ Route::middleware(['auth', 'role:Guru', 'wali-kelas'])
     ->prefix('wali-kelas')
     ->name('wali-kelas.')
     ->group(function () {
-
-        // Dashboard Wali Kelas
         Route::get('/dashboard', function () {
             return view('wali-kelas.dashboard');
         })->name('dashboard');
 
-        // Monitoring Kelas
         Route::get('/monitoring-kelas', function () {
             return view('wali-kelas.monitoring-kelas');
         })->name('monitoring-kelas');
 
-        // Jurnal Kelas
         Route::get('/jurnal-kelas', function () {
             return view('wali-kelas.jurnal-kelas');
         })->name('jurnal-kelas');
-
     });

@@ -4,6 +4,15 @@
 @section('breadcrumb', 'Informasi Guru Izin')
 
 @push('styles')
+    .izin-page {
+        --text: var(--color-neutral-950);
+        --muted: var(--color-neutral-600);
+        --border: var(--color-neutral-200);
+        --primary: var(--color-primary-700);
+        --success: var(--color-success);
+        --info: var(--color-info);
+        --warning: var(--color-warning);
+    }
     .izin-page { display:flex; flex-direction:column; gap:19px; }
 
     .page-header {
@@ -23,7 +32,7 @@
     .page-subtitle {
         margin-top:5px;
         color:var(--muted);
-        font-size:12px;
+        font-size:13px;
     }
 
     .semester-tag {
@@ -36,7 +45,7 @@
         border-radius:8px;
         background:#F1F8F3;
         color:var(--primary);
-        font-size:11px;
+        font-size:13px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -62,14 +71,14 @@
         padding:16px;
     }
 
-    .stat-label { color:var(--muted); font-size:11px; }
+    .stat-label { color:var(--muted); font-size:13px; }
     .stat-number {
         margin-top:8px;
         font-family:var(--font-heading);
         font-size:27px;
         font-weight:700;
     }
-    .stat-description { margin-top:5px; color:var(--muted); font-size:10px; }
+    .stat-description { margin-top:5px; color:var(--muted); font-size:12px; }
 
     .stat-icon {
         display:flex;
@@ -105,7 +114,7 @@
     .history-heading p {
         margin-top:4px;
         color:var(--muted);
-        font-size:10px;
+        font-size:12px;
     }
 
     .btn-export {
@@ -119,7 +128,7 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:11px;
+        font-size:13px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -164,7 +173,7 @@
         outline:none;
         background:transparent;
         color:var(--text);
-        font-size:11px;
+        font-size:13px;
     }
 
     .filter-right {
@@ -175,7 +184,7 @@
 
     .showing-text {
         color:var(--muted);
-        font-size:10px;
+        font-size:12px;
         white-space:nowrap;
     }
 
@@ -190,7 +199,7 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -213,7 +222,7 @@
         border-radius:8px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:12px;
         outline:none;
     }
 
@@ -229,6 +238,7 @@
 
     .izin-table th {
         padding:13px 12px;
+        font-size:14px;
         background:#F7F9F8;
         color:#69746E;
         font-size:13px;
@@ -240,6 +250,7 @@
 
     .izin-table td {
         padding:13px 12px;
+        font-size:14px;
         border-bottom:1px solid var(--border);
         color:#38433E;
         font-size:13px;
@@ -264,7 +275,7 @@
         border-radius:20px;
         background:#F0F4F1;
         color:#53615A;
-        font-size:12px;
+        font-size:13px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -277,7 +288,7 @@
         border-radius:20px;
         background:#EAF5EF;
         color:#18764F;
-        font-size:12px;
+        font-size:13px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -301,7 +312,7 @@
         border-radius:7px;
         background:white;
         color:var(--text);
-        font-size:12px;
+        font-size:13px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -315,7 +326,7 @@
         padding:35px;
         color:var(--muted);
         text-align:center;
-        font-size:11px;
+        font-size:13px;
     }
 
     .modal-backdrop {
@@ -375,10 +386,10 @@
 
     .detail-item { display:flex; flex-direction:column; gap:5px; }
     .detail-item.full { grid-column:1/-1; }
-    .detail-label { color:var(--muted); font-size:10px; }
+    .detail-label { color:var(--muted); font-size:12px; }
     .detail-value {
         color:var(--text);
-        font-size:12px;
+        font-size:13px;
         font-weight:600;
         line-height:1.6;
     }
@@ -389,7 +400,7 @@
         border-radius:8px;
         background:#F8FAF8;
         color:#4D5952;
-        font-size:11px;
+        font-size:13px;
         line-height:1.7;
     }
 
@@ -410,22 +421,22 @@
     }
     .task-card__class {
         color:var(--primary);
-        font-size:12px;
+        font-size:13px;
         font-weight:700;
     }
     .task-card__time {
         color:var(--muted);
-        font-size:10px;
+        font-size:12px;
     }
     .task-card__info {
         color:#4D5952;
-        font-size:12px;
+        font-size:13px;
         line-height:1.65;
     }
     .task-card__room {
         margin-top:5px;
         color:var(--muted);
-        font-size:10px;
+        font-size:12px;
     }
 
     .modal-footer {
@@ -548,7 +559,7 @@
     ];
 
     $totalGuru = count($guruIzin);
-    $tanggalHariIni = '2026-12-23';
+    $tanggalHariIni = \Carbon\Carbon::today()->toDateString();
 
     $izinHariIni = collect($guruIzin)->filter(function ($guru) use ($tanggalHariIni) {
         return $guru['izin_mulai'] <= $tanggalHariIni
@@ -611,7 +622,7 @@
             <div>
                 <div class="stat-label">Izin Hari Ini</div>
                 <div class="stat-number">{{ $izinHariIni }}</div>
-                <div class="stat-description">Berlaku Rabu, 23 Des 2026</div>
+                <div class="stat-description">Berlaku {{ $formatTanggal($tanggalHariIni) }}</div>
             </div>
             <div class="stat-icon blue">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
@@ -855,203 +866,137 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const rows = Array.from(document.querySelectorAll('.teacher-row'));
+    const get = (id) => document.getElementById(id);
+    const search = get('searchTeacher');
+    const dateFrom = get('dateFrom');
+    const dateTo = get('dateTo');
+    const subjectFilter = get('subjectFilter');
+    const classFilter = get('classFilter');
+    const leaveDateFilter = get('leaveDateFilter');
+    const showingText = get('showingText');
+    const emptyState = get('emptyState');
+    const resetButton = get('resetFilters');
+    const modal = get('teacherModal');
+    const exportButton = get('exportTeachers');
 
-    const search = document.getElementById('searchTeacher');
-    const dateFrom = document.getElementById('dateFrom');
-    const dateTo = document.getElementById('dateTo');
-    const subjectFilter = document.getElementById('subjectFilter');
-    const classFilter = document.getElementById('classFilter');
-    const leaveDateFilter = document.getElementById('leaveDateFilter');
+    const valueOf = (element) => element ? element.value : '';
+    const safeText = (id, value) => {
+        const element = get(id);
+        if (element) element.textContent = value ?? '-';
+    };
 
     function filterRows() {
-        const keyword = search.value.toLowerCase().trim();
+        const keyword = valueOf(search).toLowerCase().trim();
+        const from = valueOf(dateFrom);
+        const to = valueOf(dateTo);
         let visible = 0;
+        const invalidRange = Boolean(from && to && from > to);
 
         rows.forEach(row => {
-            const matchesSearch =
-                row.dataset.name.toLowerCase().includes(keyword) ||
-                row.dataset.nip.toLowerCase().includes(keyword) ||
-                row.dataset.subject.toLowerCase().includes(keyword);
+            const name = (row.dataset.name || '').toLowerCase();
+            const nip = (row.dataset.nip || '').toLowerCase();
+            const subject = row.dataset.subject || '';
+            let classes = [];
+            try { classes = JSON.parse(row.dataset.classList || '[]'); } catch (_) {}
 
-            const matchesFrom =
-                !dateFrom.value || row.dataset.submission >= dateFrom.value;
-
-            const matchesTo =
-                !dateTo.value || row.dataset.submission <= dateTo.value;
-
-            const matchesSubject =
-                !subjectFilter.value || row.dataset.subject === subjectFilter.value;
-
-            const classes = JSON.parse(row.dataset.classList || '[]');
-
-            const matchesClass =
-                !classFilter.value || classes.includes(classFilter.value);
-
-            const matchesLeaveDate =
-                !leaveDateFilter.value ||
-                (
-                    row.dataset.leaveStart <= leaveDateFilter.value &&
-                    row.dataset.leaveEnd >= leaveDateFilter.value
-                );
-
-            const show = matchesSearch && matchesFrom && matchesTo &&
-                matchesSubject && matchesClass && matchesLeaveDate;
+            const matchesSearch = !keyword || name.includes(keyword) || nip.includes(keyword) || subject.toLowerCase().includes(keyword);
+            const submission = row.dataset.submission || '';
+            const matchesFrom = !from || submission >= from;
+            const matchesTo = !to || submission <= to;
+            const matchesSubject = !valueOf(subjectFilter) || subject === valueOf(subjectFilter);
+            const matchesClass = !valueOf(classFilter) || classes.includes(valueOf(classFilter));
+            const leaveStart = row.dataset.leaveStart || '';
+            const leaveEnd = row.dataset.leaveEnd || '';
+            const leaveDate = valueOf(leaveDateFilter);
+            const matchesLeaveDate = !leaveDate || (leaveStart <= leaveDate && leaveEnd >= leaveDate);
+            const show = !invalidRange && matchesSearch && matchesFrom && matchesTo && matchesSubject && matchesClass && matchesLeaveDate;
 
             row.style.display = show ? '' : 'none';
-
             if (show) visible++;
         });
 
-        document.getElementById('showingText').textContent =
-            `Menampilkan ${visible} dari ${rows.length} data`;
-
-        document.getElementById('emptyState').style.display =
-            visible ? 'none' : 'block';
+        if (showingText) showingText.textContent = `Menampilkan ${visible} dari ${rows.length} data`;
+        if (emptyState) emptyState.style.display = visible ? 'none' : 'block';
+        if (dateFrom && dateTo) {
+            dateTo.setCustomValidity(invalidRange ? 'Tanggal akhir harus sama atau setelah tanggal mulai.' : '');
+        }
+        return rows.filter(row => row.style.display !== 'none');
     }
 
-    [search, dateFrom, dateTo, subjectFilter, classFilter, leaveDateFilter]
-        .forEach(input => {
-            input.addEventListener('input', filterRows);
-            input.addEventListener('change', filterRows);
-        });
+    [search, dateFrom, dateTo, subjectFilter, classFilter, leaveDateFilter].filter(Boolean).forEach(input => {
+        input.addEventListener('input', filterRows);
+        input.addEventListener('change', filterRows);
+    });
 
-    document.getElementById('resetFilters').addEventListener('click', function () {
-        search.value = '';
-        dateFrom.value = '';
-        dateTo.value = '';
-        subjectFilter.value = '';
-        classFilter.value = '';
-        leaveDateFilter.value = '';
-
+    if (resetButton) resetButton.addEventListener('click', function () {
+        [search, dateFrom, dateTo, subjectFilter, classFilter, leaveDateFilter].filter(Boolean).forEach(input => input.value = '');
         filterRows();
     });
 
-    // Modal detail
-    const modal = document.getElementById('teacherModal');
+    function closeModal() { if (modal) modal.classList.remove('show'); }
 
     document.querySelectorAll('.detail-button').forEach(button => {
         button.addEventListener('click', function () {
             const row = this.closest('.teacher-row');
+            if (!row || !modal) return;
+            safeText('detailName', row.dataset.name);
+            safeText('detailNip', row.dataset.nip);
+            safeText('detailSubject', row.dataset.subject);
+            safeText('detailSubmission', row.dataset.submission);
+            safeText('detailStart', row.dataset.leaveStart);
+            safeText('detailEnd', row.dataset.leaveEnd);
+            safeText('detailCount', (row.dataset.count || '0') + ' Jadwal');
+            safeText('detailClasses', row.dataset.classes);
+            safeText('detailReason', row.dataset.reason);
+            safeText('detailDescription', row.dataset.description);
 
-            document.getElementById('detailName').textContent = row.dataset.name;
-            document.getElementById('detailNip').textContent = row.dataset.nip;
-            document.getElementById('detailSubject').textContent = row.dataset.subject;
-            document.getElementById('detailSubmission').textContent = row.dataset.submission;
-            document.getElementById('detailStart').textContent = row.dataset.leaveStart;
-            document.getElementById('detailEnd').textContent = row.dataset.leaveEnd;
-            document.getElementById('detailCount').textContent = row.dataset.count + ' Jadwal';
-            document.getElementById('detailClasses').textContent = row.dataset.classes;
-
-            // Ambil tugas berdasarkan guru dan mata pelajaran dari jadwal terdampak.
-            const taskContainer = document.getElementById('detailTasks');
-            const tasks = JSON.parse(row.dataset.tasks || '[]');
-            taskContainer.replaceChildren();
-
-            if (tasks.length) {
-                tasks.forEach(task => {
-                    const card = document.createElement('div');
-                    card.className = 'task-card';
-
-                    const top = document.createElement('div');
-                    top.className = 'task-card__top';
-
-                    const className = document.createElement('span');
-                    className.className = 'task-card__class';
-                    className.textContent = `${task.kelas} • ${task.mapel}`;
-
-                    const time = document.createElement('span');
-                    time.className = 'task-card__time';
-                    time.textContent = `${task.waktu} (${task.jam})`;
-
-                    const description = document.createElement('div');
-                    description.className = 'task-card__info';
-                    description.textContent = task.tugas;
-
-                    const room = document.createElement('div');
-                    room.className = 'task-card__room';
-                    room.textContent = `Ruang: ${task.ruang}`;
-
-                    top.append(className, time);
-                    card.append(top, description, room);
-                    taskContainer.appendChild(card);
-                });
-            } else {
-                const empty = document.createElement('div');
-                empty.className = 'detail-box';
-                empty.textContent = 'Belum ada informasi tugas untuk jadwal guru ini.';
-                taskContainer.appendChild(empty);
+            const taskContainer = get('detailTasks');
+            if (taskContainer) {
+                let tasks = [];
+                try { tasks = JSON.parse(row.dataset.tasks || '[]'); } catch (_) {}
+                taskContainer.replaceChildren();
+                if (tasks.length) {
+                    tasks.forEach(task => {
+                        const card = document.createElement('div'); card.className = 'task-card';
+                        const top = document.createElement('div'); top.className = 'task-card__top';
+                        const className = document.createElement('span'); className.className = 'task-card__class';
+                        className.textContent = `${task.kelas || '-'} • ${task.mapel || '-'}`;
+                        const time = document.createElement('span'); time.className = 'task-card__time';
+                        time.textContent = `${task.waktu || '-'} (${task.jam || '-'})`;
+                        const description = document.createElement('div'); description.className = 'task-card__info'; description.textContent = task.tugas || '-';
+                        const room = document.createElement('div'); room.className = 'task-card__room'; room.textContent = `Ruang: ${task.ruang || '-'}`;
+                        top.append(className, time); card.append(top, description, room); taskContainer.appendChild(card);
+                    });
+                } else {
+                    const empty = document.createElement('div'); empty.className = 'detail-box';
+                    empty.textContent = 'Belum ada informasi tugas untuk jadwal guru ini.'; taskContainer.appendChild(empty);
+                }
             }
-
-            document.getElementById('detailReason').textContent = row.dataset.reason;
-            document.getElementById('detailDescription').textContent = row.dataset.description;
-
             modal.classList.add('show');
         });
     });
 
-    document.querySelectorAll('[data-close-modal]').forEach(button => {
-        button.addEventListener('click', () => modal.classList.remove('show'));
-    });
+    document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', closeModal));
+    if (modal) modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
 
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) modal.classList.remove('show');
-    });
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') modal.classList.remove('show');
-    });
-
-    // Ekspor data sesuai hasil filter.
-    document.getElementById('exportTeachers').addEventListener('click', function () {
-        const headers = [
-            'No.',
-            'Nama Guru',
-            'NIP',
-            'Mata Pelajaran',
-            'Tanggal Pengajuan',
-            'Tanggal Mulai Izin',
-            'Tanggal Selesai Izin',
-            'Kelas Terdampak',
-            'Jumlah Jadwal',
-            'Alasan Izin',
-            'Status'
-        ];
-
-        const visibleRows = rows.filter(row => row.style.display !== 'none');
-
-        const data = visibleRows.map((row, index) => [
-            index + 1,
-            row.dataset.name,
-            row.dataset.nip,
-            row.dataset.subject,
-            row.dataset.submission,
-            row.dataset.leaveStart,
-            row.dataset.leaveEnd,
-            row.dataset.classes,
-            row.dataset.count,
-            row.dataset.reason,
-            'Disetujui'
-        ]);
-
-        const escapeCsv = value =>
-            `"${String(value ?? '').replace(/"/g, '""')}"`;
-
-        const csv = [headers, ...data]
-            .map(row => row.map(escapeCsv).join(';'))
-            .join('\n');
-
-        const blob = new Blob(['\uFEFF' + csv], {
-            type: 'text/csv;charset=utf-8;'
-        });
-
+    if (exportButton) exportButton.addEventListener('click', function () {
+        const headers = ['No.','Nama Guru','NIP','Mata Pelajaran','Tanggal Pengajuan','Tanggal Mulai Izin','Tanggal Selesai Izin','Kelas Terdampak','Jumlah Jadwal','Alasan Izin','Status'];
+        const visibleRows = filterRows();
+        const data = visibleRows.map((row, index) => [index + 1, row.dataset.name, row.dataset.nip, row.dataset.subject, row.dataset.submission, row.dataset.leaveStart, row.dataset.leaveEnd, row.dataset.classes, row.dataset.count, row.dataset.reason, 'Disetujui']);
+        if (!data.length) {
+            if (window.showToast) window.showToast('Tidak ada data untuk diekspor.');
+            else alert('Tidak ada data untuk diekspor.');
+            return;
+        }
+        const escapeCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        const csv = [headers, ...data].map(row => row.map(escapeCsv).join(';')).join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-
-        link.href = url;
-        link.download = 'daftar-guru-izin.csv';
-        link.click();
-
-        URL.revokeObjectURL(url);
+        link.href = url; link.download = 'daftar-guru-izin.csv';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     filterRows();

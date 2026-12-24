@@ -107,6 +107,17 @@
         }
 
         /* Sidebar */
+        .app-shell > .sidebar {
+            display: flex;
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            max-width: var(--sidebar-width);
+            height: 100vh;
+            min-height: 100vh;
+            align-self: flex-start;
+        }
+
         .sidebar {
             position: sticky;
             top: 0;
@@ -292,7 +303,8 @@
 
         /* Main Area */
         .app-main {
-            flex: 1;
+            flex: 1 1 0%;
+            width: calc(100% - var(--sidebar-width));
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -851,6 +863,7 @@
         {{-- Sidebar Navigasi --}}
         <aside class="sidebar" aria-label="Menu utama aplikasi">
             <a href="{{ route('guru-piket.dashboard') }}" class="sidebar__brand">
+                <div class="sidebar__logo-box" aria-hidden="true">
                     <img
                         src="{{ asset('images/logoman3kediri.png') }}"
                         alt="Logo MAN 3 Kediri"
@@ -901,6 +914,18 @@
                             <path d="M10 16h4"/>
                         </svg>
                         <span>Jadwal Kelas Terdampak</span>
+                    </a>
+
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group__label">Lainnya</div>
+                    <a href="{{ route('guru-piket.pengaturan') }}" class="nav-item {{ $activeMenu === 'pengaturan' ? 'nav-item--active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span>Pengaturan</span>
                     </a>
                 </div>
             </nav>
@@ -976,15 +1001,15 @@
                         </button>
 
                         <div class="popover" id="profile-popover" role="menu">
-                            <a href="#" class="popover__item" role="menuitem" data-soon="Halaman Profil Akun">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <a href="{{ route('guru-piket.pengaturan', ['tab' => 'profile']) }}" class="popover__item" role="menuitem" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;font-size:13px;text-decoration:none;line-height:1.4;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;min-width:16px;max-width:16px;display:block;flex:0 0 16px;">
                                     <circle cx="12" cy="8" r="5"/>
                                     <path d="M20 21a8 8 0 0 0-16 0"/>
                                 </svg>
                                 <span>Profil Akun</span>
                             </a>
-                            <a href="#" class="popover__item" role="menuitem" data-soon="Halaman Pengaturan">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <a href="{{ route('guru-piket.pengaturan', ['tab' => 'security']) }}" class="popover__item" role="menuitem" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;font-size:13px;text-decoration:none;line-height:1.4;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;min-width:16px;max-width:16px;display:block;flex:0 0 16px;">
                                     <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
                                     <circle cx="12" cy="12" r="3"/>
                                 </svg>
