@@ -4,6 +4,8 @@
 @section('breadcrumb_parent', 'Lainnya')
 @section('breadcrumb', 'Pengaturan')
 
+@php($activeMenu = 'pengaturan')
+
 @section('content')
     <style>
         .settings-heading { margin-bottom: 24px; }

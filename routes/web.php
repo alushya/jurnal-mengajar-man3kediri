@@ -120,6 +120,24 @@ Route::middleware(['auth', 'role:Guru'])
         Route::get('/catatan-evaluasi', function () {
             return view('guru.catatan-evaluasi');
         })->name('catatan-evaluasi');
+
+        // Profil dan keamanan akun Guru berada dalam satu halaman Pengaturan.
+        Route::get('/pengaturan', function () {
+            return view('guru.pengaturan');
+        })->name('pengaturan');
+
+        Route::put('/pengaturan/password', function (Request $request) {
+            $request->validate([
+                'current_password' => ['required', 'current_password'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+            ]);
+
+            $request->user()->update([
+                'password' => Hash::make($request->password),
+            ]);
+
+            return back()->with('status', 'Password berhasil diperbarui.');
+        })->name('pengaturan.password');
     });
 
 // Halaman Guru Piket
@@ -139,11 +157,7 @@ Route::middleware(['auth', 'role:Guru Piket'])
             return view('guru-piket.jadwal-kelas-terdampak');
         })->name('jadwal-kelas-terdampak');
 
-        // Profil dan pengaturan Guru Piket
-        Route::get('/profil', function () {
-            return view('guru-piket.profil');
-        })->name('profil');
-
+        // Profil dan keamanan akun Guru Piket berada dalam satu halaman Pengaturan.
         Route::get('/pengaturan', function () {
             return view('guru-piket.pengaturan');
         })->name('pengaturan');
@@ -178,4 +192,22 @@ Route::middleware(['auth', 'role:Guru', 'wali-kelas'])
         Route::get('/jurnal-kelas', function () {
             return view('wali-kelas.jurnal-kelas');
         })->name('jurnal-kelas');
+
+        // Profil dan keamanan akun Wali Kelas berada dalam satu halaman Pengaturan.
+        Route::get('/pengaturan', function () {
+            return view('wali-kelas.pengaturan');
+        })->name('pengaturan');
+
+        Route::put('/pengaturan/password', function (Request $request) {
+            $request->validate([
+                'current_password' => ['required', 'current_password'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+            ]);
+
+            $request->user()->update([
+                'password' => Hash::make($request->password),
+            ]);
+
+            return back()->with('status', 'Password berhasil diperbarui.');
+        })->name('pengaturan.password');
     });
