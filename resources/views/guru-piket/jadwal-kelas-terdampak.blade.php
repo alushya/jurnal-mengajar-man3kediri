@@ -106,12 +106,12 @@
     .jt-table-wrap { width:100%; overflow-x:auto; }
     .jt-table { width:100%; border-collapse:collapse; min-width:1000px; }
     .jt-table th {
-        background:#f6f8f7; color:#66716b; font-size:12px;
+        background:#f6f8f7; color:#66716b; font-size:13px;
         font-weight:600; text-align:left; padding:12px 10px;
         border-bottom:1px solid #e4e9e6; white-space:nowrap;
     }
     .jt-table td {
-        padding:12px 10px; font-size:12px; color:#38433d;
+        padding:12px 10px; font-size:13px; color:#38433d;
         border-bottom:1px solid #edf0ee; vertical-align:middle;
     }
     .jt-table tbody tr:hover { background:#fafcfb; }
@@ -127,7 +127,7 @@
     }
     .jt-detail-btn {
         border:1px solid #e0e5e2; background:#fff; border-radius:7px;
-        padding:6px 9px; color:#45514a; font-size:11px;
+        padding:6px 9px; color:#45514a; font-size:13px;
         white-space:nowrap; cursor:pointer;
     }
     .jt-detail-btn:hover { background:#f4f8f5; }

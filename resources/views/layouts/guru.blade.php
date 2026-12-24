@@ -838,7 +838,14 @@
     @php
         $authUser = auth()->user();
         $displayName = $authUser?->nama_pengguna ?: 'Guru';
-        $displayRole = 'Guru';
+
+        $isWaliKelas = $authUser?->guru
+            ? $authUser->guru->kelasWali()->exists()
+            : false;
+
+        $displayRole = $isWaliKelas
+            ? 'Guru • Wali Kelas'
+            : 'Guru';
         $words = preg_split('/\s+/', trim(preg_replace('/\b(Drs|Dr|Hj|H|M|S\.Pd|M\.Pd|S\.Si|M\.Ag|S\.Ag|M\.E)\.?/i', '', $displayName)));
         $words = array_values(array_filter($words));
         $initials = count($words) >= 2
@@ -852,12 +859,11 @@
         <aside class="sidebar" aria-label="Menu utama aplikasi">
             <a href="{{ route('guru.dashboard') }}" class="sidebar__brand">
                 <div class="sidebar__logo-box" aria-hidden="true">
-                    {{-- Ganti dengan <img src="..." alt="Logo MAN 3 Kediri"> saat logo resmi tersedia --}}
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
-                        <path d="M22 10v6"/>
-                        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-                    </svg>
+                    <img
+                        src="{{ asset('images/logoman3kediri.png') }}"
+                        alt="Logo MAN 3 Kediri"
+                        style="width: 35px; height: 35px; object-fit: contain;"
+                    >
                 </div>
                 <div class="sidebar__brand-text">
                     <span class="sidebar__wordmark">M3K-ONE</span>
@@ -923,6 +929,42 @@
                         <span>Catatan Evaluasi</span>
                     </a>
                 </div>
+                @if($isWaliKelas)
+                    <div class="nav-group">
+                        <div class="nav-group__label">Wali Kelas</div>
+
+                        <a href="{{ route('wali-kelas.dashboard') }}"
+                           class="nav-item {{ $activeMenu === 'wali-dashboard' ? 'nav-item--active' : '' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a href="{{ route('wali-kelas.monitoring-kelas') }}"
+                           class="nav-item {{ $activeMenu === 'wali-monitoring-kelas' ? 'nav-item--active' : '' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <path d="M3 9h18M9 21V9"/>
+                            </svg>
+                            <span>Monitoring Kelas</span>
+                        </a>
+
+                        <a href="{{ route('wali-kelas.jurnal-kelas') }}"
+                           class="nav-item {{ $activeMenu === 'wali-jurnal-kelas' ? 'nav-item--active' : '' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Z"/>
+                                <path d="M7 20V7a3 3 0 0 1 3-3"/>
+                                <path d="M10 11h6M10 15h6"/>
+                            </svg>
+                            <span>Jurnal Kelas</span>
+                        </a>
+                    </div>
+                @endif
+
             </nav>
 
             <div class="sidebar__footer">

@@ -624,12 +624,11 @@
         <header class="topbar">
             <a href="{{ url('/login') }}" class="brand" aria-label="MAN 3 Kediri - M3K-ONE Monitoring Jurnal Mengajar">
                 <div class="brand-mark" aria-hidden="true">
-                    {{-- Ganti blok SVG ini dengan <img src="..." alt="Logo MAN 3 Kediri"> saat logo resmi tersedia --}}
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
-                        <path d="M22 10v6"/>
-                        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-                    </svg>
+                    <img
+                        src="{{ asset('images/logoman3kediri.png') }}"
+                        alt="Logo MAN 3 Kediri"
+                        style="width: 35px; height: 35px; object-fit: contain;"
+                    >
                 </div>
                 <div class="brand-text">
                     <span class="brand-title">MAN 3 KEDIRI</span>

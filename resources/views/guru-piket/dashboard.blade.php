@@ -87,7 +87,7 @@
         padding:12px 13px;
         background:#F7F9F8;
         color:#69746E;
-        font-size:10px;
+        font-size:13px;
         font-weight:600;
         text-align:left;
         line-height:1.5;
@@ -97,7 +97,7 @@
         padding:12px 13px;
         border-bottom:1px solid var(--border);
         color:#38433E;
-        font-size:10px;
+        font-size:13px;
         line-height:1.5;
         vertical-align:middle;
     }
@@ -127,7 +127,7 @@
         border-radius:7px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:13px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -288,6 +288,17 @@
         line-height:1.7;
     }
 
+    .detail-task-list { display:flex; flex-direction:column; gap:10px; }
+    .detail-task-card {
+        padding:12px;
+        border:1px solid var(--border);
+        border-radius:8px;
+        background:#F8FAF8;
+    }
+    .detail-task-title { color:var(--text); font-size:12px; font-weight:700; margin-bottom:6px; }
+    .detail-task-meta { color:var(--muted); font-size:11px; margin-bottom:6px; }
+    .detail-task-description { color:#4D5952; font-size:12px; line-height:1.7; }
+
     .modal-footer { display:flex; justify-content:flex-end; margin-top:18px; }
 
     @media(max-width:1050px) {
@@ -314,6 +325,11 @@
     $guruIzin = [
         [
             'nama' => 'Ahmad Fauzi, S.Pd.',
+            'nip' => '198405122010011014',
+            'pengajuan' => '2026-12-22',
+            'izin_mulai' => '2026-12-23',
+            'izin_selesai' => '2026-12-23',
+            'status' => 'Disetujui',
             'mapel' => 'Matematika',
             'tanggal' => '23 Des 2026',
             'alasan' => 'Sakit (Demam & Istirahat Medis)',
@@ -324,6 +340,11 @@
         ],
         [
             'nama' => 'Siti Aminah, M.Pd.',
+            'nip' => '198811032014022003',
+            'pengajuan' => '2026-12-21',
+            'izin_mulai' => '2026-12-23',
+            'izin_selesai' => '2026-12-24',
+            'status' => 'Disetujui',
             'mapel' => 'Bahasa Indonesia',
             'tanggal' => '23–24 Des 2026',
             'alasan' => 'Tugas Kedinasan (Rapat MGMP Provinsi)',
@@ -334,6 +355,11 @@
         ],
         [
             'nama' => 'Drs. M. Ridwan',
+            'nip' => '196903181998031005',
+            'pengajuan' => '2026-12-22',
+            'izin_mulai' => '2026-12-23',
+            'izin_selesai' => '2026-12-23',
+            'status' => 'Disetujui',
             'mapel' => 'Kimia',
             'tanggal' => '23 Des 2026',
             'alasan' => 'Keperluan Keluarga (Acara Pernikahan Saudara)',
@@ -453,7 +479,12 @@
                     @foreach($guruIzin as $index => $guru)
                         <tr class="teacher-row"
                             data-name="{{ $guru['nama'] }}"
+                            data-nip="{{ $guru['nip'] }}"
                             data-subject="{{ $guru['mapel'] }}"
+                            data-submission="{{ $guru['pengajuan'] }}"
+                            data-leave-start="{{ $guru['izin_mulai'] }}"
+                            data-leave-end="{{ $guru['izin_selesai'] }}"
+                            data-status="{{ $guru['status'] }}"
                             data-date="{{ $guru['tanggal'] }}"
                             data-reason="{{ $guru['alasan'] }}"
                             data-classes="{{ $guru['kelas'] }}"
@@ -582,16 +613,32 @@
                 <span class="detail-value" id="detailName">-</span>
             </div>
             <div class="detail-item">
+                <span class="detail-label">NIP</span>
+                <span class="detail-value" id="detailNip">-</span>
+            </div>
+            <div class="detail-item">
                 <span class="detail-label">Mata Pelajaran</span>
                 <span class="detail-value" id="detailSubject">-</span>
             </div>
             <div class="detail-item">
-                <span class="detail-label">Tanggal Izin</span>
-                <span class="detail-value" id="detailDate">-</span>
+                <span class="detail-label">Tanggal Pengajuan</span>
+                <span class="detail-value" id="detailSubmission">-</span>
             </div>
             <div class="detail-item">
-                <span class="detail-label">Jadwal Mengajar</span>
-                <span class="detail-value" id="detailSchedule">-</span>
+                <span class="detail-label">Tanggal Mulai Izin</span>
+                <span class="detail-value" id="detailStart">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Tanggal Selesai Izin</span>
+                <span class="detail-value" id="detailEnd">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Jumlah Jadwal Terdampak</span>
+                <span class="detail-value" id="detailCount">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Status</span>
+                <span class="status-approved" id="detailStatus">Disetujui</span>
             </div>
             <div class="detail-item full">
                 <span class="detail-label">Kelas Terdampak</span>
@@ -602,8 +649,14 @@
                 <span class="detail-value" id="detailReason">-</span>
             </div>
             <div class="detail-item full">
-                <span class="detail-label">Keterangan</span>
+                <span class="detail-label">Keterangan Pengajuan</span>
                 <div class="task-box" id="detailDescription">-</div>
+            </div>
+            <div class="detail-item full">
+                <span class="detail-label">Tugas yang Diberikan kepada Siswa</span>
+                <div id="detailTasks" class="detail-task-list">
+                    <div class="task-box">Tidak ada informasi tugas.</div>
+                </div>
             </div>
         </div>
 
@@ -664,12 +717,50 @@ document.addEventListener('DOMContentLoaded', function () {
             const row = this.closest('.teacher-row');
 
             document.getElementById('detailName').textContent = row.dataset.name;
+            document.getElementById('detailNip').textContent = row.dataset.nip;
             document.getElementById('detailSubject').textContent = row.dataset.subject;
-            document.getElementById('detailDate').textContent = row.dataset.date;
-            document.getElementById('detailSchedule').textContent = row.dataset.schedule;
+            document.getElementById('detailSubmission').textContent = row.dataset.submission;
+            document.getElementById('detailStart').textContent = row.dataset.leaveStart;
+            document.getElementById('detailEnd').textContent = row.dataset.leaveEnd;
+            document.getElementById('detailCount').textContent = row.dataset.count + ' Jadwal';
             document.getElementById('detailClasses').textContent = row.dataset.classes;
             document.getElementById('detailReason').textContent = row.dataset.reason;
             document.getElementById('detailDescription').textContent = row.dataset.description;
+            document.getElementById('detailStatus').textContent = row.dataset.status;
+
+            // Ambil tugas dari jadwal terdampak milik guru yang sedang dibuka.
+            const relatedSchedules = scheduleRows.filter(schedule =>
+                schedule.dataset.teacher === row.dataset.name
+            );
+            const taskContainer = document.getElementById('detailTasks');
+            taskContainer.replaceChildren();
+
+            if (relatedSchedules.length) {
+                relatedSchedules.forEach(schedule => {
+                    const card = document.createElement('div');
+                    card.className = 'detail-task-card';
+
+                    const title = document.createElement('div');
+                    title.className = 'detail-task-title';
+                    title.textContent = `${schedule.dataset.class} — ${schedule.dataset.subject}`;
+
+                    const meta = document.createElement('div');
+                    meta.className = 'detail-task-meta';
+                    meta.textContent = `${schedule.dataset.time} | ${schedule.dataset.period} | ${schedule.dataset.room}`;
+
+                    const description = document.createElement('div');
+                    description.className = 'detail-task-description';
+                    description.textContent = schedule.dataset.task;
+
+                    card.append(title, meta, description);
+                    taskContainer.appendChild(card);
+                });
+            } else {
+                const empty = document.createElement('div');
+                empty.className = 'task-box';
+                empty.textContent = 'Belum ada informasi tugas untuk guru ini.';
+                taskContainer.appendChild(empty);
+            }
 
             modal.classList.add('show');
         });

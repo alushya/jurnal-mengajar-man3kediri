@@ -150,7 +150,20 @@ Route::middleware(['auth', 'role:Guru', 'wali-kelas'])
     ->prefix('wali-kelas')
     ->name('wali-kelas.')
     ->group(function () {
+
+        // Dashboard Wali Kelas
         Route::get('/dashboard', function () {
-            return 'Dashboard Wali Kelas';
+            return view('wali-kelas.dashboard');
         })->name('dashboard');
+
+        // Monitoring Kelas
+        Route::get('/monitoring-kelas', function () {
+            return view('wali-kelas.monitoring-kelas');
+        })->name('monitoring-kelas');
+
+        // Jurnal Kelas
+        Route::get('/jurnal-kelas', function () {
+            return view('wali-kelas.jurnal-kelas');
+        })->name('jurnal-kelas');
+
     });

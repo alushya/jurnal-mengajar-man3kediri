@@ -1,4 +1,4 @@
-@extends('layouts.guru-piket', ['activeMenu' => 'informasi-izin'])
+@extends('layouts.guru-piket', ['activeMenu' => 'informasi-guru-izin'])
 
 @section('title', 'Informasi Guru Izin')
 @section('breadcrumb', 'Informasi Guru Izin')
@@ -231,7 +231,7 @@
         padding:13px 12px;
         background:#F7F9F8;
         color:#69746E;
-        font-size:10px;
+        font-size:13px;
         font-weight:600;
         text-align:left;
         line-height:1.5;
@@ -242,7 +242,7 @@
         padding:13px 12px;
         border-bottom:1px solid var(--border);
         color:#38433E;
-        font-size:10px;
+        font-size:13px;
         line-height:1.5;
         vertical-align:middle;
     }
@@ -252,7 +252,7 @@
 
     .teacher-name {
         color:var(--text);
-        font-size:11px;
+        font-size:13px;
         font-weight:600;
     }
 
@@ -264,7 +264,7 @@
         border-radius:20px;
         background:#F0F4F1;
         color:#53615A;
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -277,7 +277,7 @@
         border-radius:20px;
         background:#EAF5EF;
         color:#18764F;
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         white-space:nowrap;
     }
@@ -301,7 +301,7 @@
         border-radius:7px;
         background:white;
         color:var(--text);
-        font-size:10px;
+        font-size:12px;
         font-weight:600;
         cursor:pointer;
         white-space:nowrap;
@@ -391,6 +391,41 @@
         color:#4D5952;
         font-size:11px;
         line-height:1.7;
+    }
+
+    .task-list { display:flex; flex-direction:column; gap:10px; }
+    .task-card {
+        padding:12px;
+        border:1px solid var(--border);
+        border-radius:9px;
+        background:#F8FAF8;
+    }
+    .task-card__top {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:6px;
+        margin-bottom:7px;
+    }
+    .task-card__class {
+        color:var(--primary);
+        font-size:12px;
+        font-weight:700;
+    }
+    .task-card__time {
+        color:var(--muted);
+        font-size:10px;
+    }
+    .task-card__info {
+        color:#4D5952;
+        font-size:12px;
+        line-height:1.65;
+    }
+    .task-card__room {
+        margin-top:5px;
+        color:var(--muted);
+        font-size:10px;
     }
 
     .modal-footer {
@@ -499,6 +534,17 @@
             'keterangan' => 'Mengajukan izin sakit.',
             'kontak' => '-',
         ],
+    ];
+
+    // Data tugas diselaraskan dengan jadwal pada Dashboard Guru Piket.
+    $jadwalTerdampak = [
+        ['waktu'=>'07:00 – 08:30','jam'=>'Jam ke-1–2','kelas'=>'XI A','ruang'=>'R. 12','mapel'=>'Matematika','guru'=>'Ahmad Fauzi, S.Pd.','tugas'=>'Latihan soal Bab 4: Matriks hal. 82–84 (kelompok), kumpulkan pukul 10.00 WIB.'],
+        ['waktu'=>'07:00 – 08:30','jam'=>'Jam ke-1–2','kelas'=>'X A','ruang'=>'R. 04','mapel'=>'Bahasa Indonesia','guru'=>'Siti Aminah, M.Pd.','tugas'=>'Membaca teks editorial modul hal. 45 dan menyusun kerangka esai.'],
+        ['waktu'=>'08:30 – 10:00','jam'=>'Jam ke-3–4','kelas'=>'XI B','ruang'=>'R. 14','mapel'=>'Matematika','guru'=>'Ahmad Fauzi, S.Pd.','tugas'=>'Latihan soal Bab 4: Matriks hal. 82–84 (kelompok), kumpulkan pukul 10.00 WIB.'],
+        ['waktu'=>'08:30 – 10:00','jam'=>'Jam ke-3–4','kelas'=>'XII A','ruang'=>'Lab Kimia','mapel'=>'Kimia','guru'=>'Drs. M. Ridwan','tugas'=>'Kuis mandiri Stoikiometri (15 soal) pada LKS hal. 30–32.'],
+        ['waktu'=>'10:15 – 11:45','jam'=>'Jam ke-5–6','kelas'=>'X B','ruang'=>'R. 05','mapel'=>'Bahasa Indonesia','guru'=>'Siti Aminah, M.Pd.','tugas'=>'Membaca teks editorial modul hal. 45 dan menyusun kerangka esai.'],
+        ['waktu'=>'10:15 – 11:45','jam'=>'Jam ke-5–6','kelas'=>'XI A','ruang'=>'R. 12','mapel'=>'Matematika','guru'=>'Ahmad Fauzi, S.Pd.','tugas'=>'Lanjutan diskusi Matriks & pengumpulan tugas kelompok ke ruang piket.'],
+        ['waktu'=>'12:30 – 14:00','jam'=>'Jam ke-7–8','kelas'=>'XII B','ruang'=>'R. 19','mapel'=>'Kimia','guru'=>'Drs. M. Ridwan','tugas'=>'Kuis mandiri Stoikiometri (15 soal) pada LKS hal. 30–32.'],
     ];
 
     $totalGuru = count($guruIzin);
@@ -688,7 +734,8 @@
                             data-class-list="{{ json_encode($guru['kelas']) }}"
                             data-reason="{{ $guru['alasan'] }}"
                             data-description="{{ $guru['keterangan'] }}"
-                            data-count="{{ $guru['jumlah'] }}">
+                            data-count="{{ $guru['jumlah'] }}"
+                            data-tasks="{{ json_encode(collect($jadwalTerdampak)->where('guru', $guru['nama'])->where('mapel', $guru['mapel'])->values()->all(), JSON_HEX_APOS | JSON_HEX_QUOT) }}">
 
                             <td>{{ $index + 1 }}</td>
                             <td><span class="teacher-name">{{ $guru['nama'] }}</span></td>
@@ -777,6 +824,13 @@
             <div class="detail-item full">
                 <span class="detail-label">Kelas Terdampak</span>
                 <span class="detail-value" id="detailClasses">-</span>
+            </div>
+
+            <div class="detail-item full">
+                <span class="detail-label">Tugas yang Diberikan kepada Siswa</span>
+                <div class="task-list" id="detailTasks">
+                    <div class="detail-box">Belum ada informasi tugas untuk jadwal guru ini.</div>
+                </div>
             </div>
 
             <div class="detail-item full">
@@ -887,6 +941,47 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('detailEnd').textContent = row.dataset.leaveEnd;
             document.getElementById('detailCount').textContent = row.dataset.count + ' Jadwal';
             document.getElementById('detailClasses').textContent = row.dataset.classes;
+
+            // Ambil tugas berdasarkan guru dan mata pelajaran dari jadwal terdampak.
+            const taskContainer = document.getElementById('detailTasks');
+            const tasks = JSON.parse(row.dataset.tasks || '[]');
+            taskContainer.replaceChildren();
+
+            if (tasks.length) {
+                tasks.forEach(task => {
+                    const card = document.createElement('div');
+                    card.className = 'task-card';
+
+                    const top = document.createElement('div');
+                    top.className = 'task-card__top';
+
+                    const className = document.createElement('span');
+                    className.className = 'task-card__class';
+                    className.textContent = `${task.kelas} • ${task.mapel}`;
+
+                    const time = document.createElement('span');
+                    time.className = 'task-card__time';
+                    time.textContent = `${task.waktu} (${task.jam})`;
+
+                    const description = document.createElement('div');
+                    description.className = 'task-card__info';
+                    description.textContent = task.tugas;
+
+                    const room = document.createElement('div');
+                    room.className = 'task-card__room';
+                    room.textContent = `Ruang: ${task.ruang}`;
+
+                    top.append(className, time);
+                    card.append(top, description, room);
+                    taskContainer.appendChild(card);
+                });
+            } else {
+                const empty = document.createElement('div');
+                empty.className = 'detail-box';
+                empty.textContent = 'Belum ada informasi tugas untuk jadwal guru ini.';
+                taskContainer.appendChild(empty);
+            }
+
             document.getElementById('detailReason').textContent = row.dataset.reason;
             document.getElementById('detailDescription').textContent = row.dataset.description;
 

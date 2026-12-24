@@ -860,12 +860,11 @@
         <aside class="sidebar" aria-label="Menu utama aplikasi">
             <a href="{{ route('admin.dashboard') }}" class="sidebar__brand">
                 <div class="sidebar__logo-box" aria-hidden="true">
-                    {{-- Ganti dengan <img src="..." alt="Logo MAN 3 Kediri"> saat logo resmi tersedia --}}
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
-                        <path d="M22 10v6"/>
-                        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-                    </svg>
+                    <img
+                        src="{{ asset('images/logoman3kediri.png') }}"
+                        alt="Logo MAN 3 Kediri"
+                        style="width: 35px; height: 35px; object-fit: contain;"
+                    >
                 </div>
                 <div class="sidebar__brand-text">
                     <span class="sidebar__wordmark">M3K-ONE</span>
