@@ -306,18 +306,14 @@
 
 @section('content')
     @php
-        $siswaList = $siswaList ?? [
-            ['id' => 1, 'nisn' => '0061234567', 'nama' => 'Andi Pratama', 'jk' => 'Laki-laki', 'kelas' => 'X A', 'telepon' => '081234560001', 'status' => 'Aktif'],
-            ['id' => 2, 'nisn' => '0061234568', 'nama' => 'Putri Maharani', 'jk' => 'Perempuan', 'kelas' => 'X A', 'telepon' => '081234560002', 'status' => 'Aktif'],
-            ['id' => 3, 'nisn' => '0061234569', 'nama' => 'Rizky Ramadhan', 'jk' => 'Laki-laki', 'kelas' => 'X B', 'telepon' => '081234560003', 'status' => 'Aktif'],
-            ['id' => 4, 'nisn' => '0061234570', 'nama' => 'Nabila Putri', 'jk' => 'Perempuan', 'kelas' => 'XI A', 'telepon' => '081234560004', 'status' => 'Aktif'],
-            ['id' => 5, 'nisn' => '0061234571', 'nama' => 'Fajar Nugroho', 'jk' => 'Laki-laki', 'kelas' => 'XI B', 'telepon' => '081234560005', 'status' => 'Aktif'],
-            ['id' => 6, 'nisn' => '0061234572', 'nama' => 'Aulia Rahma', 'jk' => 'Perempuan', 'kelas' => 'XII A', 'telepon' => '-', 'status' => 'Tidak Aktif'],
-            ['id' => 7, 'nisn' => '0061234573', 'nama' => 'Bagus Setiawan', 'jk' => 'Laki-laki', 'kelas' => 'XII B', 'telepon' => '081234560007', 'status' => 'Aktif'],
-        ];
-
-        $kelasOptions = collect($siswaList)->pluck('kelas')->unique()->sort()->values();
+        $kelasOptions = $kelasOptions ?? collect();
     @endphp
+
+    @if (session('success'))
+        <div style="padding:12px 16px; background:#DCFCE7; color:#166534; border:1px solid #BBF7D0; border-radius:8px; margin-bottom:16px;" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
 
     {{-- Header Halaman --}}
     <section class="page-header">
@@ -378,7 +374,7 @@
             <select id="ds-kelas" class="control" aria-label="Filter kelas">
                 <option value="">Semua Kelas</option>
                 @foreach ($kelasOptions as $kelas)
-                    <option value="{{ $kelas }}">{{ $kelas }}</option>
+                    <option value="{{ $kelas->id_kelas }}">{{ $kelas->nama_kelas }}</option>
                 @endforeach
             </select>
 
@@ -473,6 +469,8 @@
                     <dd id="md-kelas">-</dd>
                     <dt>Nomor Telepon</dt>
                     <dd id="md-telepon">-</dd>
+                    <dt>Nomor Absen</dt>
+                    <dd id="md-absen">-</dd>
                     <dt>Status Siswa</dt>
                     <dd id="md-status">-</dd>
                 </dl>
@@ -496,38 +494,55 @@
                     </svg>
                 </button>
             </div>
-            <form id="siswa-form">
+            <form id="siswa-form" method="POST" action="{{ old('siswa_id') ? route('admin.data-siswa.update', old('siswa_id')) : route('admin.data-siswa.store') }}">
+                @csrf
+                <input type="hidden" name="_method" id="form-method" value="{{ old('siswa_id') ? 'PUT' : 'POST' }}">
                 <div class="modal__body">
-                    <input type="hidden" id="f-id" value="">
+                    @if ($errors->any())
+                        <div style="background:#FEE2E2; color:#991B1B; border:1px solid #FECACA; padding:12px; border-radius:8px; margin-bottom:14px;" role="alert">
+                            <strong>Data belum berhasil disimpan:</strong>
+                            <ul style="margin:8px 0 0 18px;">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    <input type="hidden" id="f-id" name="siswa_id" value="{{ old('siswa_id') }}">
                     <div class="form-grid">
                         <div class="form-field form-field--full">
                             <label for="f-nama" class="form-label">Nama Lengkap Siswa</label>
-                            <input id="f-nama" type="text" class="control" placeholder="Contoh: Muhammad Rayhan" required>
+                            <input id="f-nama" name="nama_siswa" type="text" class="control" placeholder="Contoh: Muhammad Rayhan" value="{{ old('nama_siswa') }}" required>
                         </div>
                         <div class="form-field">
                             <label for="f-nisn" class="form-label">NISN</label>
-                            <input id="f-nisn" type="text" class="control" placeholder="10 digit NISN" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
+                            <input id="f-nisn" name="NIS" type="text" class="control" placeholder="Masukkan NIS/NISN" value="{{ old('NIS') }}" required>
                         </div>
                         <div class="form-field">
                             <label for="f-jk" class="form-label">Jenis Kelamin</label>
-                            <select id="f-jk" class="control">
-                                <option value="Laki-laki">Laki-laki</option>
-                                <option value="Perempuan">Perempuan</option>
+                            <select id="f-jk" name="jenis_kelamin" class="control" required>
+                                <option value="L" @selected(old('jenis_kelamin', 'L') === 'L')>Laki-laki</option>
+                                <option value="P" @selected(old('jenis_kelamin') === 'P')>Perempuan</option>
                             </select>
                         </div>
                         <div class="form-field">
                             <label for="f-kelas" class="form-label">Kelas</label>
-                            <input id="f-kelas" type="text" class="control" placeholder="Contoh: X A" required>
+                            <select id="f-kelas" name="id_kelas" class="control" required>
+                                <option value="">Pilih Kelas</option>
+                                @foreach ($kelasOptions as $kelas)
+                                    <option value="{{ $kelas->id_kelas }}" @selected((string) old('id_kelas') === (string) $kelas->id_kelas)>{{ $kelas->nama_kelas }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="form-field">
-                            <label for="f-telepon" class="form-label">Nomor Telepon</label>
-                            <input id="f-telepon" type="text" class="control" placeholder="08xxxxxxxxxx">
+                            <label for="f-absen" class="form-label">Nomor Absen</label>
+                            <input id="f-absen" name="nomor_absen" type="number" min="1" class="control" placeholder="Contoh: 12" value="{{ old('nomor_absen') }}" required>
                         </div>
                         <div class="form-field form-field--full">
                             <label for="f-status" class="form-label">Status Siswa</label>
-                            <select id="f-status" class="control">
-                                <option value="Aktif">Aktif</option>
-                                <option value="Tidak Aktif">Tidak Aktif</option>
+                            <select id="f-status" name="status_siswa" class="control">
+                                <option value="Aktif" @selected(old('status_siswa', 'Aktif') === 'Aktif')>Aktif</option>
+                                <option value="Tidak Aktif" @selected(old('status_siswa') === 'Tidak Aktif')>Tidak Aktif</option>
                             </select>
                         </div>
                     </div>
@@ -542,345 +557,120 @@
 @endsection
 
 @push('scripts')
-    <script>
-        (function () {
-            const siswaList = @json($siswaList);
-            let nextId = siswaList.reduce((maxId, item) => Math.max(maxId, Number(item.id) || 0), 0) + 1;
-            let activeDetailId = null;
+<script>
+(function () {
+    const siswaList = @json($siswaList);
+    const searchInput = document.getElementById('ds-search');
+    const kelasSelect = document.getElementById('ds-kelas');
+    const statusSelect = document.getElementById('ds-status');
+    const resetBtn = document.getElementById('ds-reset');
+    const tbody = document.getElementById('ds-tbody');
+    const countLabel = document.getElementById('ds-count');
+    const totalChip = document.getElementById('total-siswa-chip');
+    const footerTotal = document.getElementById('ds-footer-total');
+    let activeDetailId = null;
 
-            const searchInput = document.getElementById('ds-search');
-            const kelasSelect = document.getElementById('ds-kelas');
-            const statusSelect = document.getElementById('ds-status');
-            const resetBtn = document.getElementById('ds-reset');
-            const tbody = document.getElementById('ds-tbody');
-            const countLabel = document.getElementById('ds-count');
-            const totalChip = document.getElementById('total-siswa-chip');
-            const footerTotal = document.getElementById('ds-footer-total');
-
-            function makeBadge(status) {
-                const span = document.createElement('span');
-                span.className = 'status-badge ' + (status === 'Aktif' ? 'badge--success' : 'badge--neutral');
-                const dot = document.createElement('span');
-                dot.className = 'status-badge__dot';
-                const text = document.createElement('span');
-                text.textContent = status;
-                span.append(dot, text);
-                return span;
-            }
-
-            function syncKelasOptions() {
-                if (!kelasSelect) return;
-                const current = kelasSelect.value;
-                const classes = Array.from(new Set(siswaList.map(s => s.kelas))).sort();
-                kelasSelect.innerHTML = '<option value="">Semua Kelas</option>';
-                classes.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c;
-                    opt.textContent = c;
-                    kelasSelect.appendChild(opt);
-                });
-                if (classes.includes(current)) kelasSelect.value = current;
-            }
-
-            function renderTable() {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const kelas = kelasSelect?.value || '';
-                const status = statusSelect?.value || '';
-
-                const filtered = siswaList.filter(s => {
-                    const hay = (s.nama + ' ' + s.nisn).toLowerCase();
-                    return (!q || hay.includes(q))
-                        && (!kelas || s.kelas === kelas)
-                        && (!status || s.status === status);
-                });
-
-                if (!tbody) return;
-                tbody.innerHTML = '';
-
-                if (!filtered.length) {
-                    const tr = document.createElement('tr');
-                    tr.className = 'empty-row';
-                    const td = document.createElement('td');
-                    td.colSpan = 8;
-                    td.textContent = 'Tidak ada data siswa yang sesuai dengan pencarian atau filter.';
-                    tr.appendChild(td);
-                    tbody.appendChild(tr);
-                } else {
-                    filtered.forEach((s, idx) => {
-                        const tr = document.createElement('tr');
-                        tr.dataset.id = s.id;
-
-                        const tdNo = document.createElement('td');
-                        tdNo.textContent = idx + 1;
-
-                        const tdNisn = document.createElement('td');
-                        tdNisn.className = 'cell-num';
-                        tdNisn.textContent = s.nisn;
-
-                        const tdNama = document.createElement('td');
-                        tdNama.className = 'cell-strong';
-                        tdNama.textContent = s.nama;
-
-                        const tdJk = document.createElement('td');
-                        tdJk.textContent = s.jk;
-
-                        const tdKelas = document.createElement('td');
-                        tdKelas.textContent = s.kelas;
-
-                        const tdTelp = document.createElement('td');
-                        tdTelp.className = 'cell-num';
-                        tdTelp.textContent = s.telepon || '-';
-
-                        const tdStatus = document.createElement('td');
-                        tdStatus.appendChild(makeBadge(s.status));
-
-                        const tdAksi = document.createElement('td');
-                        tdAksi.className = 'td-right';
-                        const wrap = document.createElement('div');
-                        wrap.className = 'row-actions';
-
-                        const detailBtn = document.createElement('button');
-                        detailBtn.type = 'button';
-                        detailBtn.className = 'btn btn--outline btn--sm';
-                        detailBtn.textContent = 'Lihat Detail';
-                        detailBtn.addEventListener('click', () => openDetail(s.id));
-
-                        const editBtn = document.createElement('button');
-                        editBtn.type = 'button';
-                        editBtn.className = 'btn btn--soft btn--sm';
-                        editBtn.textContent = 'Edit';
-                        editBtn.addEventListener('click', () => openForm(s.id));
-
-                        wrap.append(detailBtn, editBtn);
-                        tdAksi.appendChild(wrap);
-                        tr.append(tdNo, tdNisn, tdNama, tdJk, tdKelas, tdTelp, tdStatus, tdAksi);
-                        tbody.appendChild(tr);
-                    });
-                }
-
-                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' siswa';
-                if (totalChip) totalChip.textContent = 'Total Siswa Terdaftar: ' + siswaList.length;
-                if (footerTotal) footerTotal.textContent = 'dari ' + siswaList.length + ' siswa';
-            }
-
-            // Export Data Siswa sesuai pencarian dan filter yang sedang dipilih
-            const exportButton = document.getElementById('ds-export');
-
-            function getFilteredSiswa() {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const kelas = kelasSelect?.value || '';
-                const status = statusSelect?.value || '';
-
-                return siswaList.filter(function (s) {
-                    const hay = (s.nama + ' ' + s.nisn).toLowerCase();
-
-                    return (!q || hay.includes(q))
-                        && (!kelas || s.kelas === kelas)
-                        && (!status || s.status === status);
-                });
-            }
-
-            exportButton?.addEventListener('click', function () {
-                const filtered = getFilteredSiswa();
-
-                if (filtered.length === 0) {
-                    alert('Tidak ada data siswa untuk diekspor.');
-                    return;
-                }
-
-                const headers = [
-                    'NISN',
-                    'Nama Siswa',
-                    'Jenis Kelamin',
-                    'Kelas',
-                    'Nomor Telepon',
-                    'Status Siswa'
-                ];
-
-                function escapeCsv(value) {
-                    return '"' + String(value ?? '').replace(/"/g, '""') + '"';
-                }
-
-                const rows = filtered.map(function (s) {
-                    return [
-                        s.nisn,
-                        s.nama,
-                        s.jk,
-                        s.kelas,
-                        s.telepon || '-',
-                        s.status
-                    ];
-                });
-
-                const csvContent = [
-                    headers.map(escapeCsv).join(';'),
-                    ...rows.map(function (row) {
-                        return row.map(escapeCsv).join(';');
-                    })
-                ].join('\r\n');
-
-                const blob = new Blob(
-                    ['\uFEFF' + csvContent],
-                    { type: 'text/csv;charset=utf-8;' }
-                );
-
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-
-                link.href = url;
-                link.download = 'Data_Siswa.csv';
-
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                window.setTimeout(function () {
-                    URL.revokeObjectURL(url);
-                }, 1000);
+    function badge(status) {
+        const span = document.createElement('span');
+        span.className = 'status-badge ' + (status === 'Aktif' ? 'badge--success' : 'badge--neutral');
+        const dot = document.createElement('span'); dot.className = 'status-badge__dot';
+        const label = document.createElement('span'); label.textContent = status;
+        span.append(dot, label); return span;
+    }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
+    function filteredRows() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        const kelas = kelasSelect?.value || '';
+        const status = statusSelect?.value || '';
+        return siswaList.filter(s => (!q || (s.nama + ' ' + s.nisn).toLowerCase().includes(q))
+            && (!kelas || String(s.id_kelas) === kelas) && (!status || s.status === status));
+    }
+    function renderTable() {
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const rows = filteredRows();
+        if (!rows.length) {
+            const tr = document.createElement('tr'); tr.className = 'empty-row';
+            const td = document.createElement('td'); td.colSpan = 8;
+            td.textContent = 'Tidak ada data siswa yang sesuai dengan pencarian atau filter.';
+            tr.appendChild(td); tbody.appendChild(tr);
+        } else rows.forEach((s, i) => {
+            const tr = document.createElement('tr'); tr.dataset.id = s.id;
+            [i + 1, s.nisn, s.nama, s.jk, s.kelas, '-', s.status].forEach((value, index) => {
+                const td = document.createElement('td');
+                if (index !== 6) td.textContent = value;
+                if (index === 1 || index === 5) td.className = 'cell-num';
+                if (index === 2) td.className = 'cell-strong';
+                if (index === 6) td.appendChild(badge(s.status));
+                tr.appendChild(td);
             });
+            const action = document.createElement('td'); action.className = 'td-right';
+            const wrap = document.createElement('div'); wrap.className = 'row-actions';
+            const detail = document.createElement('button'); detail.type = 'button'; detail.className = 'btn btn--outline btn--sm'; detail.textContent = 'Lihat Detail'; detail.addEventListener('click', () => openDetail(s.id));
+            const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn btn--soft btn--sm'; edit.textContent = 'Edit'; edit.addEventListener('click', () => openForm(s.id));
+            wrap.append(detail, edit); action.appendChild(wrap); tr.appendChild(action); tbody.appendChild(tr);
+        });
+        if (countLabel) countLabel.textContent = 'Menampilkan ' + rows.length + ' siswa';
+        if (totalChip) totalChip.textContent = 'Total Siswa Terdaftar: ' + siswaList.length;
+        if (footerTotal) footerTotal.textContent = 'dari ' + siswaList.length + ' siswa';
+    }
+    function openDetail(id) {
+        const s = siswaList.find(x => Number(x.id) === Number(id)); if (!s) return;
+        activeDetailId = id;
+        document.getElementById('md-nisn').textContent = s.nisn;
+        document.getElementById('md-nama').textContent = s.nama;
+        document.getElementById('md-jk').textContent = s.jk;
+        document.getElementById('md-kelas').textContent = s.kelas;
+        document.getElementById('md-telepon').textContent = '-';
+        document.getElementById('md-absen').textContent = s.nomor_absen;
+        const st = document.getElementById('md-status'); st.innerHTML = ''; st.appendChild(badge(s.status));
+        document.getElementById('detail-modal').classList.add('is-open');
+    }
+    function openForm(id) {
+        const form = document.getElementById('siswa-form');
+        const isEdit = id !== null && id !== undefined;
+        form.reset();
+        document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Data Siswa' : 'Tambah Siswa';
+        document.getElementById('f-submit-btn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Siswa';
+        form.action = isEdit ? `/admin/data-siswa/${id}` : `{{ route('admin.data-siswa.store') }}`;
+        document.getElementById('form-method').value = isEdit ? 'PUT' : 'POST';
+        if (isEdit) {
+            const s = siswaList.find(x => Number(x.id) === Number(id)); if (!s) return;
+            document.getElementById('f-id').value = s.id;
+            document.getElementById('f-nama').value = s.nama;
+            document.getElementById('f-nisn').value = s.nisn;
+            document.getElementById('f-jk').value = s.jk_code;
+            document.getElementById('f-kelas').value = s.id_kelas;
+            document.getElementById('f-absen').value = s.nomor_absen;
+            document.getElementById('f-status').value = s.status;
+        } else {
+            document.getElementById('f-id').value = '';
+            document.getElementById('f-jk').value = 'L';
+            document.getElementById('f-status').value = 'Aktif';
+        }
+        document.getElementById('form-modal').classList.add('is-open');
+    }
+    document.getElementById('btn-tambah-siswa')?.addEventListener('click', () => openForm(null));
+    document.getElementById('md-edit-btn')?.addEventListener('click', () => { closeModal('detail-modal'); if (activeDetailId) openForm(activeDetailId); });
+    document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+    ['detail-modal', 'form-modal'].forEach(id => { const modal = document.getElementById(id); modal?.addEventListener('click', e => { if (e.target === modal) closeModal(id); }); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('detail-modal'); closeModal('form-modal'); } });
+    [searchInput, kelasSelect, statusSelect].forEach(el => { el?.addEventListener('input', renderTable); el?.addEventListener('change', renderTable); });
+    resetBtn?.addEventListener('click', () => { searchInput.value = ''; kelasSelect.value = ''; statusSelect.value = ''; renderTable(); });
+    document.getElementById('ds-export')?.addEventListener('click', () => {
+        const rows = filteredRows(); if (!rows.length) { alert('Tidak ada data siswa untuk diekspor.'); return; }
+        const headers = ['NISN', 'Nama Siswa', 'Jenis Kelamin', 'Kelas', 'Nomor Absen', 'Status Siswa'];
+        const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const data = rows.map(s => [s.nisn, s.nama, s.jk, s.kelas, s.nomor_absen, s.status]);
+        const csv = [headers.map(esc).join(';'), ...data.map(r => r.map(esc).join(';'))].join('\r\n');
+        const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8;'}));
+        const a = document.createElement('a'); a.href = url; a.download = 'Data_Siswa.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    renderTable();
 
-            function closeModal(id) {
-                document.getElementById(id)?.classList.remove('is-open');
-            }
-
-            function openDetail(id) {
-                const s = siswaList.find(item => item.id === id);
-                if (!s) return;
-                activeDetailId = id;
-                document.getElementById('md-nisn').textContent = s.nisn;
-                document.getElementById('md-nama').textContent = s.nama;
-                document.getElementById('md-jk').textContent = s.jk;
-                document.getElementById('md-kelas').textContent = s.kelas;
-                document.getElementById('md-telepon').textContent = s.telepon || '-';
-                const stWrap = document.getElementById('md-status');
-                stWrap.innerHTML = '';
-                stWrap.appendChild(makeBadge(s.status));
-                document.getElementById('detail-modal').classList.add('is-open');
-            }
-
-            function openForm(id) {
-                const isEdit = Boolean(id);
-                document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Data Siswa' : 'Tambah Siswa';
-                document.getElementById('f-submit-btn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Siswa';
-
-                if (isEdit) {
-                    const s = siswaList.find(item => item.id === id);
-                    if (!s) return;
-                    document.getElementById('f-id').value = s.id;
-                    document.getElementById('f-nama').value = s.nama;
-                    document.getElementById('f-nisn').value = s.nisn;
-                    document.getElementById('f-jk').value = s.jk;
-                    document.getElementById('f-kelas').value = s.kelas;
-                    document.getElementById('f-telepon').value = s.telepon === '-' ? '' : s.telepon;
-                    document.getElementById('f-status').value = s.status;
-                } else {
-                    document.getElementById('siswa-form').reset();
-                    document.getElementById('f-id').value = '';
-                    document.getElementById('f-jk').value = 'Laki-laki';
-                    document.getElementById('f-status').value = 'Aktif';
-                }
-
-                document.getElementById('form-modal').classList.add('is-open');
-            }
-
-            document.querySelectorAll('[data-detail]').forEach(btn => {
-                btn.addEventListener('click', () => openDetail(Number(btn.dataset.detail)));
-            });
-            document.querySelectorAll('[data-edit]').forEach(btn => {
-                btn.addEventListener('click', () => openForm(Number(btn.dataset.edit)));
-            });
-
-            document.getElementById('btn-tambah-siswa')?.addEventListener('click', () => openForm(null));
-            document.getElementById('md-edit-btn')?.addEventListener('click', () => {
-                closeModal('detail-modal');
-                if (activeDetailId) openForm(activeDetailId);
-            });
-
-            document.getElementById('siswa-form')?.addEventListener('submit', function (e) {
-                e.preventDefault();
-                const idVal = document.getElementById('f-id').value;
-                const nisn = document.getElementById('f-nisn').value.trim();
-                const nama = document.getElementById('f-nama').value.trim();
-                const kelasValue = document.getElementById('f-kelas').value.trim();
-
-                if (!/^\d{10}$/.test(nisn)) {
-                    alert('NISN harus terdiri dari tepat 10 angka.');
-                    document.getElementById('f-nisn').focus();
-                    return;
-                }
-
-                if (!nama || !kelasValue) {
-                    alert('Nama siswa dan kelas wajib diisi.');
-                    return;
-                }
-
-                const duplicateNisn = siswaList.some(function (item) {
-                    return String(item.nisn) === nisn && String(item.id) !== String(idVal);
-                });
-                if (duplicateNisn) {
-                    alert('NISN sudah terdaftar. Gunakan NISN yang berbeda.');
-                    document.getElementById('f-nisn').focus();
-                    return;
-                }
-
-                const payload = {
-                    nama: nama,
-                    nisn: nisn,
-                    jk: document.getElementById('f-jk').value,
-                    kelas: kelasValue,
-                    telepon: document.getElementById('f-telepon').value.trim() || '-',
-                    status: document.getElementById('f-status').value,
-                };
-
-                if (idVal) {
-                    const idx = siswaList.findIndex(item => item.id === Number(idVal));
-                    if (idx !== -1) siswaList[idx] = { ...siswaList[idx], ...payload };
-                    if (typeof window.showToast === 'function') {
-                        window.showToast('Simulasi: data siswa berhasil diperbarui.');
-                    } else {
-                        alert('Data siswa berhasil diperbarui pada tampilan ini.');
-                    }
-                } else {
-                    siswaList.push({ id: nextId++, ...payload });
-                    if (typeof window.showToast === 'function') {
-                        window.showToast('Simulasi: siswa baru berhasil ditambahkan.');
-                    } else {
-                        alert('Siswa baru berhasil ditambahkan pada tampilan ini.');
-                    }
-                }
-
-                syncKelasOptions();
-                renderTable();
-                closeModal('form-modal');
-            });
-
-            [searchInput, kelasSelect, statusSelect].forEach(el => {
-                if (!el) return;
-                el.addEventListener('input', renderTable);
-                el.addEventListener('change', renderTable);
-            });
-
-            resetBtn?.addEventListener('click', () => {
-                if (searchInput) searchInput.value = '';
-                if (kelasSelect) kelasSelect.value = '';
-                if (statusSelect) statusSelect.value = '';
-                renderTable();
-            });
-
-            document.querySelectorAll('[data-close-modal]').forEach(btn => {
-                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-            });
-            ['detail-modal', 'form-modal'].forEach(id => {
-                const m = document.getElementById(id);
-                m?.addEventListener('click', e => {
-                    if (e.target === m) closeModal(id);
-                });
-            });
-            document.addEventListener('keydown', e => {
-                if (e.key === 'Escape') {
-                    closeModal('detail-modal');
-                    closeModal('form-modal');
-                }
-            });
-        })();
-    </script>
+    @if ($errors->any())
+        document.getElementById('form-modal')?.classList.add('is-open');
+    @endif
+})();
+</script>
 @endpush

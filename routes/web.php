@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PengaturanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\Admin\DataGuruController;
+use App\Http\Controllers\Admin\DataSiswaController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -61,9 +62,9 @@ Route::middleware(['auth', 'role:Admin'])
         Route::put('/data-guru/{guru}', [DataGuruController::class, 'update'])->name('data-guru.update');
         Route::delete('/data-guru/{guru}', [DataGuruController::class, 'destroy'])->name('data-guru.destroy');
 
-        Route::get('/data-siswa', function () {
-            return view('admin.data-siswa');
-        })->name('data-siswa');
+        Route::get('/data-siswa', [DataSiswaController::class, 'index'])->name('data-siswa');
+        Route::post('/data-siswa', [DataSiswaController::class, 'store'])->name('data-siswa.store');
+        Route::put('/data-siswa/{siswa}', [DataSiswaController::class, 'update'])->name('data-siswa.update');
 
         Route::get('/data-kelas', function () {
             return view('admin.data-kelas');
