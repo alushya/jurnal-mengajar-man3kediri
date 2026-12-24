@@ -276,30 +276,33 @@
 @endpush
 
 @section('content')
-    @php
-        $kelasList = $kelasList ?? [
-            ['id' => 1, 'nama' => 'X A', 'tingkat' => 'X', 'wali' => 'Budi Santoso, S.Pd.', 'jumlah' => 32, 'ruang' => 'Ruang 101', 'status' => 'Aktif'],
-            ['id' => 2, 'nama' => 'X B', 'tingkat' => 'X', 'wali' => 'Siti Aminah, S.Pd.', 'jumlah' => 30, 'ruang' => 'Ruang 102', 'status' => 'Aktif'],
-            ['id' => 3, 'nama' => 'XI A', 'tingkat' => 'XI', 'wali' => 'Hendra Wijaya, M.Si.', 'jumlah' => 31, 'ruang' => 'Ruang 201', 'status' => 'Aktif'],
-            ['id' => 4, 'nama' => 'XI B', 'tingkat' => 'XI', 'wali' => 'Nurul Hidayah, M.Ag.', 'jumlah' => 30, 'ruang' => 'Ruang 202', 'status' => 'Aktif'],
-            ['id' => 5, 'nama' => 'XII A', 'tingkat' => 'XII', 'wali' => 'Rina Wulandari, M.Pd.', 'jumlah' => 29, 'ruang' => 'Ruang 301', 'status' => 'Aktif'],
-            ['id' => 6, 'nama' => 'XII B', 'tingkat' => 'XII', 'wali' => 'Budi Santoso, S.Pd.', 'jumlah' => 28, 'ruang' => 'Ruang 302', 'status' => 'Tidak Aktif'],
-        ];
-    @endphp
+    @if (session('success'))
+        <div style="padding:12px 16px;background:#DCFCE7;color:#166534;border-radius:8px;margin-bottom:16px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div style="padding:12px 16px;background:#FEE2E2;color:#991B1B;border-radius:8px;margin-bottom:16px;">
+            <strong>Data belum berhasil disimpan:</strong>
+            <ul style="margin:8px 0 0 18px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <section class="page-header">
         <div>
             <h1 class="page-title">Data Kelas</h1>
             <p class="page-subtitle">Kelola data kelas sebagai dasar penempatan siswa, jadwal pelajaran, dan monitoring kegiatan belajar mengajar.</p>
         </div>
-
         <span class="info-chip">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
-                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                <path d="m9 14 2 2 4-4"/>
+                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>
             </svg>
-            <span id="total-kelas-chip">Total Kelas Terdaftar: {{ count($kelasList) }}</span>
+            <span id="total-kelas-chip">Total Kelas Terdaftar: {{ $kelasList->count() }}</span>
         </span>
     </section>
 
@@ -307,26 +310,15 @@
         <div class="card-head">
             <div class="card-title-group">
                 <h2 id="daftar-kelas-heading" class="card-title">Daftar Data Kelas</h2>
-                <span class="count-label" id="dk-count">Menampilkan {{ count($kelasList) }} kelas</span>
+                <span class="count-label" id="dk-count">Menampilkan {{ $kelasList->count() }} kelas</span>
             </div>
-
             <div class="card-actions">
                 <button type="button" class="btn btn--outline-primary" id="dk-export">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
-                        <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
-                        <path d="M8 13h2"/>
-                        <path d="M14 13h2"/>
-                        <path d="M8 17h2"/>
-                        <path d="M14 17h2"/>
-                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg>
                     <span>Unduh Excel</span>
                 </button>
                 <button type="button" class="btn btn--primary" id="btn-tambah-kelas">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M5 12h14"/>
-                        <path d="M12 5v14"/>
-                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
                     <span>Tambah Kelas</span>
                 </button>
             </div>
@@ -334,493 +326,212 @@
 
         <div class="filter-bar-4">
             <div class="control-wrap">
-                <svg class="control-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.3-4.3"/>
-                </svg>
+                <svg class="control-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <input id="dk-search" type="search" class="control control--search" placeholder="Cari nama kelas atau wali kelas">
             </div>
-
             <select id="dk-tingkat" class="control" aria-label="Filter tingkat">
-                <option value="">Semua Tingkat</option>
-                <option value="X">X</option>
-                <option value="XI">XI</option>
-                <option value="XII">XII</option>
+                <option value="">Semua Tingkat</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option>
             </select>
-
             <select id="dk-status" class="control" aria-label="Filter status kelas">
-                <option value="">Semua Status</option>
-                <option value="Aktif">Aktif</option>
-                <option value="Tidak Aktif">Tidak Aktif</option>
+                <option value="">Semua Status</option><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option>
             </select>
-
-            <button type="button" id="dk-reset" class="btn btn--outline" style="height: 40px;">Reset Filter</button>
+            <button type="button" id="dk-reset" class="btn btn--outline" style="height:40px;">Reset Filter</button>
         </div>
 
         <div class="table-scroll">
             <table class="data-table">
-                <thead>
-                    <tr>
-                        <th style="width: 52px;">No.</th>
-                        <th>Nama Kelas</th>
-                        <th>Tingkat</th>
-                        <th>Wali Kelas</th>
-                        <th>Jumlah Siswa</th>
-                        <th>Ruang Kelas</th>
-                        <th>Status</th>
-                        <th class="th-right">Aksi</th>
-                    </tr>
-                </thead>
+                <thead><tr><th style="width:52px;">No.</th><th>Nama Kelas</th><th>Tingkat</th><th>Wali Kelas</th><th>Jumlah Siswa</th><th>Ruang Kelas</th><th>Status</th><th class="th-right">Aksi</th></tr></thead>
                 <tbody id="dk-tbody">
-                    @foreach ($kelasList as $idx => $k)
+                    @forelse ($kelasList as $idx => $k)
                         <tr data-id="{{ $k['id'] }}">
-                            <td>{{ $idx + 1 }}</td>
-                            <td class="cell-strong">{{ $k['nama'] }}</td>
-                            <td>{{ $k['tingkat'] }}</td>
-                            <td>{{ $k['wali'] }}</td>
-                            <td>{{ $k['jumlah'] }} siswa</td>
-                            <td>{{ $k['ruang'] }}</td>
+                            <td>{{ $idx + 1 }}</td><td class="cell-strong">{{ $k['nama'] }}</td><td>{{ $k['tingkat'] }}</td><td>{{ $k['wali'] }}</td><td>{{ $k['jumlah'] }} siswa</td><td>{{ $k['ruang'] }}</td>
                             <td><x-status-badge :status="$k['status']" :dot="true" /></td>
-                            <td class="td-right">
-                                <div class="row-actions">
-                                    <button type="button" class="btn btn--outline btn--sm" data-detail="{{ $k['id'] }}">Lihat Detail</button>
-                                    <button type="button" class="btn btn--soft btn--sm" data-edit="{{ $k['id'] }}">Edit</button>
-                                </div>
-                            </td>
+                            <td class="td-right"><div class="row-actions"><button type="button" class="btn btn--outline btn--sm" data-detail="{{ $k['id'] }}">Lihat Detail</button><button type="button" class="btn btn--soft btn--sm" data-edit="{{ $k['id'] }}">Edit</button></div></td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr class="empty-row"><td colspan="8">Belum ada data kelas.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
-
         <div class="table-footer">
-            <div class="page-size">
-                <span>Tampilkan</span>
-                <span class="page-size__box">10</span>
-                <span id="dk-footer-total">dari {{ count($kelasList) }} kelas</span>
-            </div>
+            <div class="page-size"><span>Tampilkan</span><span class="page-size__box">10</span><span id="dk-footer-total">dari {{ $kelasList->count() }} kelas</span></div>
             <div class="pagination" id="dk-pagination" aria-label="Navigasi halaman"></div>
         </div>
     </section>
 
-    {{-- Modal Detail Kelas --}}
     <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title">
         <div class="modal modal-wide">
-            <div class="modal__head">
-                <h3 id="detail-title" class="modal__title">Detail Data Kelas</h3>
-                <button type="button" class="modal__close" data-close-modal="detail-modal" aria-label="Tutup">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18"/>
-                        <path d="m6 6 12 12"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="modal__body">
-                <dl class="detail-list">
-                    <dt>Nama Kelas</dt><dd id="md-nama">-</dd>
-                    <dt>Tingkat</dt><dd id="md-tingkat">-</dd>
-                    <dt>Wali Kelas</dt><dd id="md-wali">-</dd>
-                    <dt>Jumlah Siswa</dt><dd id="md-jumlah">-</dd>
-                    <dt>Ruang Kelas</dt><dd id="md-ruang">-</dd>
-                    <dt>Status</dt><dd id="md-status">-</dd>
-                </dl>
-            </div>
-            <div class="modal__foot">
-                <button type="button" class="btn btn--outline" data-close-modal="detail-modal">Tutup</button>
-                <button type="button" class="btn btn--primary" id="md-edit-btn">Edit Data</button>
-            </div>
+            <div class="modal__head"><h3 id="detail-title" class="modal__title">Detail Data Kelas</h3><button type="button" class="modal__close" data-close-modal="detail-modal" aria-label="Tutup"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <div class="modal__body"><dl class="detail-list"><dt>Nama Kelas</dt><dd id="md-nama">-</dd><dt>Tingkat</dt><dd id="md-tingkat">-</dd><dt>Wali Kelas</dt><dd id="md-wali">-</dd><dt>Jumlah Siswa</dt><dd id="md-jumlah">-</dd><dt>Ruang Kelas</dt><dd id="md-ruang">-</dd><dt>Status</dt><dd id="md-status">-</dd></dl></div>
+            <div class="modal__foot"><button type="button" class="btn btn--outline" data-close-modal="detail-modal">Tutup</button><button type="button" class="btn btn--primary" id="md-edit-btn">Edit Data</button></div>
         </div>
     </div>
 
-    {{-- Modal Tambah / Edit Kelas --}}
     <div id="form-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
         <div class="modal modal-wide">
-            <div class="modal__head">
-                <h3 id="form-modal-title" class="modal__title">Tambah Kelas</h3>
-                <button type="button" class="modal__close" data-close-modal="form-modal" aria-label="Tutup">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18"/>
-                        <path d="m6 6 12 12"/>
-                    </svg>
-                </button>
-            </div>
-            <form id="kelas-form">
+            <div class="modal__head"><h3 id="form-modal-title" class="modal__title">Tambah Kelas</h3><button type="button" class="modal__close" data-close-modal="form-modal" aria-label="Tutup"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <form id="kelas-form" method="POST" action="{{ route('admin.data-kelas.store') }}">
+                @csrf
+                <input type="hidden" name="_method" id="form-method" value="POST">
                 <div class="modal__body">
-                    <input type="hidden" id="f-id" value="">
                     <div class="form-grid">
-                        <div class="form-field">
-                            <label for="f-nama" class="form-label">Nama Kelas</label>
-                            <input id="f-nama" type="text" class="control" placeholder="Contoh: X C" required>
-                        </div>
-                        <div class="form-field">
-                            <label for="f-tingkat" class="form-label">Tingkat</label>
-                            <select id="f-tingkat" class="control">
-                                <option value="X">X</option>
-                                <option value="XI">XI</option>
-                                <option value="XII">XII</option>
-                            </select>
-                        </div>
-                        <div class="form-field form-field--full">
-                            <label for="f-wali" class="form-label">Wali Kelas</label>
-                            <input id="f-wali" type="text" class="control" placeholder="Nama lengkap wali kelas" required>
-                        </div>
-                        <div class="form-field">
-                            <label for="f-jumlah" class="form-label">Jumlah Siswa</label>
-                            <input id="f-jumlah" type="number" min="0" class="control" value="30" required>
-                        </div>
-                        <div class="form-field">
-                            <label for="f-ruang" class="form-label">Ruang Kelas</label>
-                            <input id="f-ruang" type="text" class="control" placeholder="Contoh: Ruang 103" required>
-                        </div>
-                        <div class="form-field form-field--full">
-                            <label for="f-status" class="form-label">Status</label>
-                            <select id="f-status" class="control">
-                                <option value="Aktif">Aktif</option>
-                                <option value="Tidak Aktif">Tidak Aktif</option>
-                            </select>
-                        </div>
+                        <div class="form-field"><label for="f-nama" class="form-label">Nama Kelas</label><input id="f-nama" name="nama_kelas" type="text" class="control" placeholder="Contoh: X C" maxlength="50" value="{{ old('nama_kelas') }}" required></div>
+                        <div class="form-field"><label for="f-tingkat" class="form-label">Tingkat</label><select id="f-tingkat" name="tingkat" class="control" required><option value="X" @selected(old('tingkat', 'X') === 'X')>X</option><option value="XI" @selected(old('tingkat') === 'XI')>XI</option><option value="XII" @selected(old('tingkat') === 'XII')>XII</option></select></div>
+                        <div class="form-field form-field--full"><label for="f-wali" class="form-label">Wali Kelas</label><select id="f-wali" name="id_wali_kelas" class="control"><option value="">Belum ditentukan</option>@foreach ($guruOptions as $guru)<option value="{{ $guru->id_guru }}" @selected((string) old('id_wali_kelas') === (string) $guru->id_guru)>{{ $guru->nama_guru }}</option>@endforeach</select></div>
+                        <div class="form-field"><label for="f-ruang" class="form-label">Ruang Kelas</label><input id="f-ruang" name="ruang_kelas" type="text" class="control" placeholder="Contoh: Ruang 103" maxlength="50" value="{{ old('ruang_kelas') }}" required></div>
+                        <div class="form-field"><label for="f-status" class="form-label">Status</label><select id="f-status" name="status_kelas" class="control" required><option value="Aktif" @selected(old('status_kelas', 'Aktif') === 'Aktif')>Aktif</option><option value="Tidak Aktif" @selected(old('status_kelas') === 'Tidak Aktif')>Tidak Aktif</option></select></div>
                     </div>
                 </div>
-                <div class="modal__foot">
-                    <button type="button" class="btn btn--outline" data-close-modal="form-modal">Batal</button>
-                    <button type="submit" class="btn btn--primary" id="f-submit-btn">Simpan</button>
-                </div>
+                <div class="modal__foot"><button type="button" class="btn btn--outline" data-close-modal="form-modal">Batal</button><button type="submit" class="btn btn--primary" id="f-submit-btn">Simpan</button></div>
             </form>
         </div>
     </div>
 @endsection
 
 @push('scripts')
-    <script>
-        (function () {
-            const kelasList = @json($kelasList);
-            const pageSize = 10;
-            let currentPage = 1;
-            let nextId = kelasList.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
-            let activeDetailId = null;
+<script>
+(function () {
+    const kelasList = @json($kelasList);
+    const pageSize = 10;
+    let currentPage = 1;
+    let activeDetailId = null;
+    const searchInput = document.getElementById('dk-search');
+    const tingkatSelect = document.getElementById('dk-tingkat');
+    const statusSelect = document.getElementById('dk-status');
+    const resetBtn = document.getElementById('dk-reset');
+    const tbody = document.getElementById('dk-tbody');
+    const countLabel = document.getElementById('dk-count');
+    const totalChip = document.getElementById('total-kelas-chip');
+    const footerTotal = document.getElementById('dk-footer-total');
+    const pagination = document.getElementById('dk-pagination');
+    const form = document.getElementById('kelas-form');
 
-            const searchInput = document.getElementById('dk-search');
-            const tingkatSelect = document.getElementById('dk-tingkat');
-            const statusSelect = document.getElementById('dk-status');
-            const resetBtn = document.getElementById('dk-reset');
-            const tbody = document.getElementById('dk-tbody');
-            const countLabel = document.getElementById('dk-count');
-            const totalChip = document.getElementById('total-kelas-chip');
-            const footerTotal = document.getElementById('dk-footer-total');
-            const pagination = document.getElementById('dk-pagination');
-            const form = document.getElementById('kelas-form');
+    function makeBadge(status) {
+        const span = document.createElement('span');
+        span.className = 'status-badge ' + (status === 'Aktif' ? 'badge--success' : 'badge--neutral');
+        const dot = document.createElement('span');
+        dot.className = 'status-badge__dot';
+        const text = document.createElement('span');
+        text.textContent = status || '-';
+        span.append(dot, text);
+        return span;
+    }
 
-            function notify(message) {
-                if (typeof window.showToast === 'function') {
-                    window.showToast(message);
-                } else {
-                    alert(message);
-                }
-            }
+    function filteredKelas() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        const tingkat = tingkatSelect?.value || '';
+        const status = statusSelect?.value || '';
+        return kelasList.filter(k => {
+            const hay = [k.nama, k.wali, k.ruang].join(' ').toLowerCase();
+            return (!q || hay.includes(q)) && (!tingkat || k.tingkat === tingkat) && (!status || k.status === status);
+        });
+    }
 
-            function makeBadge(status) {
-                const span = document.createElement('span');
-                span.className = 'status-badge ' + (status === 'Aktif' ? 'badge--success' : 'badge--neutral');
-                const dot = document.createElement('span');
-                dot.className = 'status-badge__dot';
-                const text = document.createElement('span');
-                text.textContent = status || '-';
-                span.append(dot, text);
-                return span;
-            }
+    function renderPagination(totalPages) {
+        if (!pagination) return;
+        pagination.innerHTML = '';
+        const addButton = (label, page, disabled, active) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'page-btn' + (active ? ' page-btn--active' : '');
+            button.textContent = label;
+            button.disabled = disabled;
+            button.addEventListener('click', () => { if (!disabled) { currentPage = page; renderTable(); } });
+            pagination.appendChild(button);
+        };
+        addButton('Sebelumnya', currentPage - 1, currentPage <= 1, false);
+        if (totalPages > 0) for (let p = 1; p <= totalPages; p++) addButton(String(p), p, false, p === currentPage);
+        else addButton('1', 1, true, true);
+        addButton('Berikutnya', currentPage + 1, currentPage >= totalPages, false);
+    }
 
-            function getFilteredKelas() {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const tingkat = tingkatSelect?.value || '';
-                const status = statusSelect?.value || '';
-
-                return kelasList.filter(function (k) {
-                    const hay = [k.nama, k.wali, k.ruang].map(value => String(value || '')).join(' ').toLowerCase();
-                    return (!q || hay.includes(q))
-                        && (!tingkat || k.tingkat === tingkat)
-                        && (!status || k.status === status);
-                });
-            }
-
-            function renderPagination(totalPages) {
-                if (!pagination) return;
-                pagination.innerHTML = '';
-
-                function addButton(label, page, disabled, active) {
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'page-btn' + (active ? ' page-btn--active' : '');
-                    button.textContent = label;
-                    button.disabled = Boolean(disabled);
-                    if (button.disabled) button.setAttribute('aria-disabled', 'true');
-                    button.addEventListener('click', function () {
-                        if (page < 1 || page > totalPages || page === currentPage) return;
-                        currentPage = page;
-                        renderTable();
-                    });
-                    pagination.appendChild(button);
-                }
-
-                addButton('Sebelumnya', currentPage - 1, currentPage <= 1, false);
-
-                if (totalPages > 0) {
-                    for (let page = 1; page <= totalPages; page++) {
-                        addButton(String(page), page, false, page === currentPage);
-                    }
-                } else {
-                    addButton('1', 1, true, true);
-                }
-
-                addButton('Berikutnya', currentPage + 1, currentPage >= totalPages, false);
-            }
-
-            function renderTable() {
-                if (!tbody) return;
-
-                const filtered = getFilteredKelas();
-                const totalPages = Math.ceil(filtered.length / pageSize);
-                if (currentPage > totalPages) currentPage = Math.max(totalPages, 1);
-
-                const startIndex = (currentPage - 1) * pageSize;
-                const visibleRows = filtered.slice(startIndex, startIndex + pageSize);
-                tbody.innerHTML = '';
-
-                if (!visibleRows.length) {
-                    const tr = document.createElement('tr');
-                    tr.className = 'empty-row';
-                    const td = document.createElement('td');
-                    td.colSpan = 8;
-                    td.textContent = 'Tidak ada data kelas yang sesuai dengan pencarian atau filter.';
-                    tr.appendChild(td);
-                    tbody.appendChild(tr);
-                } else {
-                    visibleRows.forEach((k, idx) => {
-                        const tr = document.createElement('tr');
-                        tr.dataset.id = k.id;
-
-                        const tdNo = document.createElement('td');
-                        tdNo.textContent = startIndex + idx + 1;
-                        const tdNama = document.createElement('td');
-                        tdNama.className = 'cell-strong';
-                        tdNama.textContent = k.nama || '-';
-                        const tdTingkat = document.createElement('td');
-                        tdTingkat.textContent = k.tingkat || '-';
-                        const tdWali = document.createElement('td');
-                        tdWali.textContent = k.wali || '-';
-                        const tdJumlah = document.createElement('td');
-                        tdJumlah.textContent = (Number(k.jumlah) || 0) + ' siswa';
-                        const tdRuang = document.createElement('td');
-                        tdRuang.textContent = k.ruang || '-';
-                        const tdStatus = document.createElement('td');
-                        tdStatus.appendChild(makeBadge(k.status));
-
-                        const tdAksi = document.createElement('td');
-                        tdAksi.className = 'td-right';
-                        const wrap = document.createElement('div');
-                        wrap.className = 'row-actions';
-
-                        const detailBtn = document.createElement('button');
-                        detailBtn.type = 'button';
-                        detailBtn.className = 'btn btn--outline btn--sm';
-                        detailBtn.textContent = 'Lihat Detail';
-                        detailBtn.addEventListener('click', () => openDetail(k.id));
-
-                        const editBtn = document.createElement('button');
-                        editBtn.type = 'button';
-                        editBtn.className = 'btn btn--soft btn--sm';
-                        editBtn.textContent = 'Edit';
-                        editBtn.addEventListener('click', () => openForm(k.id));
-
-                        wrap.append(detailBtn, editBtn);
-                        tdAksi.appendChild(wrap);
-                        tr.append(tdNo, tdNama, tdTingkat, tdWali, tdJumlah, tdRuang, tdStatus, tdAksi);
-                        tbody.appendChild(tr);
-                    });
-                }
-
-                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' kelas';
-                if (totalChip) totalChip.textContent = 'Total Kelas Terdaftar: ' + kelasList.length;
-                if (footerTotal) {
-                    footerTotal.textContent = filtered.length
-                        ? 'Menampilkan ' + (startIndex + 1) + '-' + Math.min(startIndex + visibleRows.length, filtered.length) + ' dari ' + filtered.length + ' kelas'
-                        : 'dari 0 kelas';
-                }
-                renderPagination(totalPages);
-            }
-
-            const exportButton = document.getElementById('dk-export');
-            exportButton?.addEventListener('click', function () {
-                const filtered = getFilteredKelas();
-                if (!filtered.length) {
-                    alert('Tidak ada data kelas untuk diekspor.');
-                    return;
-                }
-
-                const headers = ['Nama Kelas', 'Tingkat', 'Wali Kelas', 'Jumlah Siswa', 'Ruang Kelas', 'Status'];
-                function escapeCsv(value) {
-                    return '"' + String(value ?? '').replace(/"/g, '""') + '"';
-                }
-
-                const rows = filtered.map(k => [k.nama, k.tingkat, k.wali, k.jumlah, k.ruang, k.status]);
-                const csvContent = [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\r\n');
-                const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = 'Data_Kelas.csv';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    function renderTable() {
+        const filtered = filteredKelas();
+        const totalPages = Math.ceil(filtered.length / pageSize);
+        if (currentPage > totalPages) currentPage = Math.max(totalPages, 1);
+        const start = (currentPage - 1) * pageSize;
+        const visible = filtered.slice(start, start + pageSize);
+        tbody.innerHTML = '';
+        if (!visible.length) {
+            const tr = document.createElement('tr'); tr.className = 'empty-row';
+            const td = document.createElement('td'); td.colSpan = 8; td.textContent = 'Tidak ada data kelas yang sesuai dengan pencarian atau filter.';
+            tr.appendChild(td); tbody.appendChild(tr);
+        } else {
+            visible.forEach((k, index) => {
+                const tr = document.createElement('tr');
+                const values = [start + index + 1, k.nama, k.tingkat, k.wali, (Number(k.jumlah) || 0) + ' siswa', k.ruang];
+                values.forEach((value, i) => { const td = document.createElement('td'); td.textContent = value ?? '-'; if (i === 1) td.className = 'cell-strong'; tr.appendChild(td); });
+                const statusTd = document.createElement('td'); statusTd.appendChild(makeBadge(k.status)); tr.appendChild(statusTd);
+                const actionTd = document.createElement('td'); actionTd.className = 'td-right';
+                const wrap = document.createElement('div'); wrap.className = 'row-actions';
+                const detail = document.createElement('button'); detail.type = 'button'; detail.className = 'btn btn--outline btn--sm'; detail.textContent = 'Lihat Detail'; detail.addEventListener('click', () => openDetail(k.id));
+                const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn btn--soft btn--sm'; edit.textContent = 'Edit'; edit.addEventListener('click', () => openForm(k.id));
+                wrap.append(detail, edit); actionTd.appendChild(wrap); tr.appendChild(actionTd); tbody.appendChild(tr);
             });
+        }
+        countLabel.textContent = 'Menampilkan ' + filtered.length + ' kelas';
+        totalChip.textContent = 'Total Kelas Terdaftar: ' + kelasList.length;
+        footerTotal.textContent = filtered.length ? 'Menampilkan ' + (start + 1) + '-' + Math.min(start + visible.length, filtered.length) + ' dari ' + filtered.length + ' kelas' : 'dari 0 kelas';
+        renderPagination(totalPages);
+    }
 
-            function closeModal(id) {
-                document.getElementById(id)?.classList.remove('is-open');
-            }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
 
-            function openDetail(id) {
-                const k = kelasList.find(item => String(item.id) === String(id));
-                if (!k) return;
+    function openDetail(id) {
+        const k = kelasList.find(item => String(item.id) === String(id));
+        if (!k) return;
+        activeDetailId = k.id;
+        const fields = { 'md-nama': k.nama, 'md-tingkat': k.tingkat, 'md-wali': k.wali, 'md-jumlah': k.jumlah + ' siswa', 'md-ruang': k.ruang };
+        Object.entries(fields).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.textContent = value ?? '-'; });
+        const status = document.getElementById('md-status'); status.innerHTML = ''; status.appendChild(makeBadge(k.status));
+        document.getElementById('detail-modal').classList.add('is-open');
+    }
 
-                activeDetailId = k.id;
-                const fields = {
-                    'md-nama': k.nama,
-                    'md-tingkat': k.tingkat,
-                    'md-wali': k.wali,
-                    'md-jumlah': (Number(k.jumlah) || 0) + ' siswa',
-                    'md-ruang': k.ruang
-                };
-                Object.entries(fields).forEach(([fieldId, value]) => {
-                    const element = document.getElementById(fieldId);
-                    if (element) element.textContent = value ?? '-';
-                });
+    function openForm(id) {
+        const editing = id !== null && id !== undefined && id !== '';
+        form.reset();
+        form.action = editing ? @json(route('admin.data-kelas')) + '/' + encodeURIComponent(id) : @json(route('admin.data-kelas.store'));
+        document.getElementById('form-method').value = editing ? 'PUT' : 'POST';
+        document.getElementById('form-modal-title').textContent = editing ? 'Edit Data Kelas' : 'Tambah Kelas';
+        document.getElementById('f-submit-btn').textContent = editing ? 'Simpan Perubahan' : 'Simpan Kelas';
+        if (editing) {
+            const k = kelasList.find(item => String(item.id) === String(id));
+            if (!k) return;
+            document.getElementById('f-nama').value = k.nama || '';
+            document.getElementById('f-tingkat').value = k.tingkat || 'X';
+            document.getElementById('f-wali').value = k.id_wali_kelas || '';
+            document.getElementById('f-ruang').value = k.ruang || '';
+            document.getElementById('f-status').value = k.status || 'Aktif';
+        }
+        document.getElementById('form-modal').classList.add('is-open');
+    }
 
-                const statusWrap = document.getElementById('md-status');
-                if (statusWrap) {
-                    statusWrap.innerHTML = '';
-                    statusWrap.appendChild(makeBadge(k.status));
-                }
-                document.getElementById('detail-modal')?.classList.add('is-open');
-            }
+    document.getElementById('btn-tambah-kelas')?.addEventListener('click', () => openForm(null));
+    document.getElementById('md-edit-btn')?.addEventListener('click', () => { closeModal('detail-modal'); if (activeDetailId !== null) openForm(activeDetailId); });
 
-            function openForm(id) {
-                const isEdit = id !== null && id !== undefined && id !== '';
-                const title = document.getElementById('form-modal-title');
-                const submitButton = document.getElementById('f-submit-btn');
-                if (title) title.textContent = isEdit ? 'Edit Data Kelas' : 'Tambah Kelas';
-                if (submitButton) submitButton.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Kelas';
+    document.getElementById('dk-export')?.addEventListener('click', () => {
+        const rows = filteredKelas();
+        if (!rows.length) { alert('Tidak ada data kelas untuk diekspor.'); return; }
+        const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+        const data = [['Nama Kelas', 'Tingkat', 'Wali Kelas', 'Jumlah Siswa', 'Ruang Kelas', 'Status'], ...rows.map(k => [k.nama, k.tingkat, k.wali, k.jumlah, k.ruang, k.status])];
+        const blob = new Blob(['\uFEFF' + data.map(row => row.map(quote).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'Data_Kelas.csv'; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    });
 
-                if (isEdit) {
-                    const k = kelasList.find(item => String(item.id) === String(id));
-                    if (!k) return;
-                    document.getElementById('f-id').value = k.id;
-                    document.getElementById('f-nama').value = k.nama || '';
-                    document.getElementById('f-tingkat').value = k.tingkat || 'X';
-                    document.getElementById('f-wali').value = k.wali || '';
-                    document.getElementById('f-jumlah').value = Number(k.jumlah) || 0;
-                    document.getElementById('f-ruang').value = k.ruang || '';
-                    document.getElementById('f-status').value = k.status || 'Aktif';
-                } else {
-                    form?.reset();
-                    document.getElementById('f-id').value = '';
-                    document.getElementById('f-jumlah').value = 30;
-                    document.getElementById('f-status').value = 'Aktif';
-                }
-                document.getElementById('form-modal')?.classList.add('is-open');
-            }
+    [searchInput, tingkatSelect, statusSelect].forEach(el => {
+        el?.addEventListener('input', () => { currentPage = 1; renderTable(); });
+        el?.addEventListener('change', () => { currentPage = 1; renderTable(); });
+    });
+    resetBtn?.addEventListener('click', () => { searchInput.value = ''; tingkatSelect.value = ''; statusSelect.value = ''; currentPage = 1; renderTable(); });
+    document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => closeModal(button.dataset.closeModal)));
+    ['detail-modal', 'form-modal'].forEach(id => document.getElementById(id)?.addEventListener('click', event => { if (event.target.id === id) closeModal(id); }));
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeModal('detail-modal'); closeModal('form-modal'); } });
 
-            document.getElementById('btn-tambah-kelas')?.addEventListener('click', () => openForm(null));
-            document.getElementById('md-edit-btn')?.addEventListener('click', () => {
-                closeModal('detail-modal');
-                if (activeDetailId !== null) openForm(activeDetailId);
-            });
-
-            form?.addEventListener('submit', function (event) {
-                event.preventDefault();
-
-                const idVal = document.getElementById('f-id').value;
-                const payload = {
-                    nama: document.getElementById('f-nama').value.trim(),
-                    tingkat: document.getElementById('f-tingkat').value,
-                    wali: document.getElementById('f-wali').value.trim(),
-                    jumlah: Number(document.getElementById('f-jumlah').value),
-                    ruang: document.getElementById('f-ruang').value.trim(),
-                    status: document.getElementById('f-status').value
-                };
-
-                if (!payload.nama || !payload.wali || !payload.ruang) {
-                    notify('Nama kelas, wali kelas, dan ruang kelas wajib diisi.');
-                    return;
-                }
-                if (!Number.isInteger(payload.jumlah) || payload.jumlah < 0) {
-                    notify('Jumlah siswa harus berupa bilangan bulat minimal 0.');
-                    return;
-                }
-
-                const duplicate = kelasList.some(item =>
-                    String(item.id) !== String(idVal) &&
-                    String(item.nama || '').trim().toLowerCase() === payload.nama.toLowerCase()
-                );
-                if (duplicate) {
-                    notify('Nama kelas sudah terdaftar. Gunakan nama kelas lain.');
-                    return;
-                }
-
-                if (idVal) {
-                    const index = kelasList.findIndex(item => String(item.id) === String(idVal));
-                    if (index === -1) {
-                        notify('Data kelas tidak ditemukan.');
-                        return;
-                    }
-                    kelasList[index] = { ...kelasList[index], ...payload };
-                    notify('Data kelas berhasil diperbarui pada tampilan ini.');
-                } else {
-                    kelasList.push({ id: nextId++, ...payload });
-                    notify('Kelas berhasil ditambahkan pada tampilan ini.');
-                }
-
-                currentPage = 1;
-                renderTable();
-                closeModal('form-modal');
-            });
-
-            [searchInput, tingkatSelect, statusSelect].forEach(element => {
-                if (!element) return;
-                element.addEventListener('input', () => {
-                    currentPage = 1;
-                    renderTable();
-                });
-                element.addEventListener('change', () => {
-                    currentPage = 1;
-                    renderTable();
-                });
-            });
-
-            resetBtn?.addEventListener('click', () => {
-                if (searchInput) searchInput.value = '';
-                if (tingkatSelect) tingkatSelect.value = '';
-                if (statusSelect) statusSelect.value = '';
-                currentPage = 1;
-                renderTable();
-            });
-
-            document.querySelectorAll('[data-close-modal]').forEach(button => {
-                button.addEventListener('click', () => closeModal(button.dataset.closeModal));
-            });
-            ['detail-modal', 'form-modal'].forEach(id => {
-                const modal = document.getElementById(id);
-                modal?.addEventListener('click', event => {
-                    if (event.target === modal) closeModal(id);
-                });
-            });
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape') {
-                    closeModal('detail-modal');
-                    closeModal('form-modal');
-                }
-            });
-
-            renderTable();
-        })();
-    </script>
+    @if ($errors->any())
+        document.getElementById('form-modal')?.classList.add('is-open');
+    @endif
+    renderTable();
+})();
+</script>
 @endpush

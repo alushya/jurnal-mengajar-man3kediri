@@ -16,6 +16,8 @@ class Kelas extends Model
         'id_wali_kelas',
         'nama_kelas',
         'tingkat',
+        'ruang_kelas',
+        'status_kelas',
     ];
 
     public function waliKelas()
