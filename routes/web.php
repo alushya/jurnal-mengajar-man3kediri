@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\Admin\DataGuruController;
 use App\Http\Controllers\Admin\DataSiswaController;
 use App\Http\Controllers\Admin\DataKelasController;
+use App\Http\Controllers\Admin\DataMataPelajaranController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -76,9 +77,14 @@ Route::middleware(['auth', 'role:Admin'])
         Route::put('/data-kelas/{kelas}', [DataKelasController::class, 'update'])
             ->name('data-kelas.update');
 
-        Route::get('/mata-pelajaran', function () {
-            return view('admin.mata-pelajaran');
-        })->name('mata-pelajaran');
+        Route::get('/mata-pelajaran', [DataMataPelajaranController::class, 'index'])
+            ->name('mata-pelajaran');
+
+        Route::post('/mata-pelajaran', [DataMataPelajaranController::class, 'store'])
+            ->name('mata-pelajaran.store');
+
+        Route::put('/mata-pelajaran/{mapel}', [DataMataPelajaranController::class, 'update'])
+            ->name('mata-pelajaran.update');
 
         Route::get('/periode-akademik', function () {
             return view('admin.periode-akademik');

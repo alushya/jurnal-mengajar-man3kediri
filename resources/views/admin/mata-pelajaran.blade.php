@@ -5,6 +5,28 @@
 @section('breadcrumb', 'Mata Pelajaran')
 
 @push('styles')
+    /* Notifikasi sukses dan validasi */
+    .alert {
+        display: block;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.45;
+        border: 1px solid;
+    }
+    .alert--success {
+        background: var(--color-success-bg);
+        border-color: var(--color-success-border);
+        color: var(--color-success);
+    }
+    .alert--error {
+        background: var(--color-error-bg);
+        border-color: var(--color-error-border);
+        color: #A52F2F;
+    }
+
     .page-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
     .page-title { font-family: var(--font-heading); font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-neutral-950); }
     .page-subtitle { margin-top: 4px; font-size: 13.5px; color: var(--color-neutral-600); line-height: 1.45; }
@@ -18,7 +40,7 @@
     .count-label { font-size: 13px; color: var(--color-neutral-600); white-space: nowrap; }
     .card-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .filter-bar-3 { margin-top: 18px; display: grid; grid-template-columns: minmax(240px, 2.2fr) minmax(160px, 0.85fr) auto; gap: 12px; align-items: center; }
+    .filter-bar-3 { margin-top: 18px; display: grid; grid-template-columns: minmax(240px, 2.2fr) minmax(150px, 0.85fr) minmax(150px, 0.85fr) auto; gap: 12px; align-items: center; }
     .control-wrap { position: relative; display: flex; align-items: center; }
     .control-icon { position: absolute; left: 12px; width: 15px; height: 15px; color: var(--color-neutral-400); pointer-events: none; }
     .control { width: 100%; height: 40px; padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--color-neutral-200); background: var(--color-white); color: var(--color-neutral-950); font-size: 13.5px; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
@@ -70,16 +92,23 @@
 @endpush
 
 @section('content')
-    @php
-        $mapelList = $mapelList ?? [
-            ['id' => 1, 'kode' => 'INF', 'nama' => 'Informatika', 'tingkat' => 'X, XI, XII', 'status' => 'Aktif'],
-            ['id' => 2, 'kode' => 'MTK', 'nama' => 'Matematika', 'tingkat' => 'X, XI, XII', 'status' => 'Aktif'],
-            ['id' => 3, 'kode' => 'BIN', 'nama' => 'Bahasa Indonesia', 'tingkat' => 'X, XI, XII', 'status' => 'Aktif'],
-            ['id' => 4, 'kode' => 'IPA', 'nama' => 'Ilmu Pengetahuan Alam', 'tingkat' => 'X, XI', 'status' => 'Aktif'],
-            ['id' => 5, 'kode' => 'SEJ', 'nama' => 'Sejarah', 'tingkat' => 'X, XI, XII', 'status' => 'Aktif'],
-            ['id' => 6, 'kode' => 'SBY', 'nama' => 'Seni Budaya', 'tingkat' => 'X', 'status' => 'Tidak Aktif'],
-        ];
-    @endphp
+    @if (session('success'))
+        <div style="padding:12px 16px; background:#DCFCE7; color:#166534; border:1px solid #BBF7D0; border-radius:8px; margin-bottom:16px;" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div style="padding:12px 16px; background:#FEE2E2; color:#991B1B; border:1px solid #FECACA; border-radius:8px; margin-bottom:16px;" role="alert">
+            <strong>Data belum berhasil disimpan:</strong>
+            <ul style="margin:8px 0 0 18px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
 
     <section class="page-header">
         <div>
@@ -133,6 +162,13 @@
                 <option value="">Semua Status</option>
                 <option value="Aktif">Aktif</option>
                 <option value="Tidak Aktif">Tidak Aktif</option>
+            </select>
+
+            <select id="mp-tingkat" class="control" aria-label="Filter tingkat kelas">
+                <option value="">Semua Tingkat</option>
+                <option value="X">Kelas X</option>
+                <option value="XI">Kelas XI</option>
+                <option value="XII">Kelas XII</option>
             </select>
 
             <button type="button" id="mp-reset" class="btn btn--outline" style="height: 40px;">Reset Filter</button>
@@ -217,31 +253,34 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 </button>
             </div>
-            <form id="mapel-form">
+            <form id="mapel-form" method="POST" action="{{ route('admin.mata-pelajaran.store') }}" data-store-url="{{ route('admin.mata-pelajaran.store') }}" data-update-url="{{ route('admin.mata-pelajaran.update', ['mapel' => '__ID__']) }}">
+                @csrf
+                <input type="hidden" name="_method" id="method-field" value="POST">
                 <div class="modal__body">
                     <input type="hidden" id="f-id" value="">
+                    <input type="hidden" name="tingkat" id="f-tingkat" value="X, XI, XII">
                     <div class="form-grid">
                         <div class="form-field">
                             <label for="f-kode" class="form-label">Kode Mata Pelajaran</label>
-                            <input id="f-kode" type="text" class="control" placeholder="Contoh: BIO" required>
+                            <input id="f-kode" name="kode_mapel" type="text" class="control" placeholder="Contoh: BIO" maxlength="20" required>
                         </div>
                         <div class="form-field">
                             <label for="f-status" class="form-label">Status</label>
-                            <select id="f-status" class="control">
+                            <select id="f-status" name="status_mapel" class="control" required>
                                 <option value="Aktif">Aktif</option>
                                 <option value="Tidak Aktif">Tidak Aktif</option>
                             </select>
                         </div>
                         <div class="form-field form-field--full">
                             <label for="f-nama" class="form-label">Nama Mata Pelajaran</label>
-                            <input id="f-nama" type="text" class="control" placeholder="Contoh: Biologi" required>
+                            <input id="f-nama" name="nama_mapel" type="text" class="control" placeholder="Contoh: Biologi" maxlength="100" required>
                         </div>
                         <div class="form-field form-field--full">
                             <span class="form-label">Tingkat</span>
                             <div class="check-group">
-                                <label class="check-item"><input type="checkbox" name="tingkat" value="X" checked> <span>Kelas X</span></label>
-                                <label class="check-item"><input type="checkbox" name="tingkat" value="XI" checked> <span>Kelas XI</span></label>
-                                <label class="check-item"><input type="checkbox" name="tingkat" value="XII" checked> <span>Kelas XII</span></label>
+                                <label class="check-item"><input type="checkbox" data-tingkat-option value="X" checked> <span>Kelas X</span></label>
+                                <label class="check-item"><input type="checkbox" data-tingkat-option value="XI" checked> <span>Kelas XI</span></label>
+                                <label class="check-item"><input type="checkbox" data-tingkat-option value="XII" checked> <span>Kelas XII</span></label>
                             </div>
                         </div>
                     </div>
@@ -259,13 +298,14 @@
     <script>
         (function () {
             const mapelList = @json($mapelList);
-            let nextId = Math.max(0, ...mapelList.map(item => Number(item.id) || 0)) + 1;
+            const mapelForm = document.getElementById('mapel-form');
             let activeDetailId = null;
             let currentPage = 1;
             const pageSize = 10;
 
             const searchInput = document.getElementById('mp-search');
             const statusSelect = document.getElementById('mp-status');
+            const tingkatSelect = document.getElementById('mp-tingkat');
             const resetBtn = document.getElementById('mp-reset');
             const tbody = document.getElementById('mp-tbody');
             const countLabel = document.getElementById('mp-count');
@@ -283,9 +323,15 @@
             function getFilteredMapel() {
                 const q = (searchInput?.value || '').trim().toLowerCase();
                 const status = statusSelect?.value || '';
+                const tingkat = tingkatSelect?.value || '';
                 return mapelList.filter(m => {
                     const hay = String(m.kode || '').toLowerCase() + ' ' + String(m.nama || '').toLowerCase();
-                    return (!q || hay.includes(q)) && (!status || m.status === status);
+                    const tingkatMapel = String(m.tingkat || '')
+                        .split(',')
+                        .map(item => item.trim());
+                    return (!q || hay.includes(q))
+                        && (!status || m.status === status)
+                        && (!tingkat || tingkatMapel.includes(tingkat));
                 });
             }
 
@@ -397,7 +443,7 @@
             function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
 
             function openDetail(id) {
-                const m = mapelList.find(i => i.id === id); if (!m) return;
+                const m = mapelList.find(i => Number(i.id) === Number(id)); if (!m) return;
                 activeDetailId = id;
                 document.getElementById('md-kode').textContent = m.kode;
                 document.getElementById('md-nama').textContent = m.nama;
@@ -410,9 +456,17 @@
                 const isEdit = Boolean(id);
                 document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran';
                 document.getElementById('f-submit-btn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan';
-                const checks = document.querySelectorAll('input[name="tingkat"]');
+                const checks = document.querySelectorAll('[data-tingkat-option]');
+                const methodField = document.getElementById('method-field');
                 if (isEdit) {
-                    const m = mapelList.find(i => i.id === id); if (!m) return;
+                    mapelForm.action = mapelForm.dataset.updateUrl.replace('__ID__', id);
+                    methodField.value = 'PUT';
+                } else {
+                    mapelForm.action = mapelForm.dataset.storeUrl;
+                    methodField.value = 'POST';
+                }
+                if (isEdit) {
+                    const m = mapelList.find(i => Number(i.id) === Number(id)); if (!m) return;
                     document.getElementById('f-id').value = m.id;
                     document.getElementById('f-kode').value = m.kode;
                     document.getElementById('f-nama').value = m.nama;
@@ -433,47 +487,22 @@
             document.getElementById('btn-tambah-mapel')?.addEventListener('click', () => openForm(null));
             document.getElementById('md-edit-btn')?.addEventListener('click', () => { closeModal('detail-modal'); if (activeDetailId) openForm(activeDetailId); });
 
-            document.getElementById('mapel-form')?.addEventListener('submit', function (e) {
-                e.preventDefault();
-                const selectedTk = Array.from(document.querySelectorAll('input[name="tingkat"]:checked')).map(c => c.value);
+            mapelForm?.addEventListener('submit', function (e) {
+                const selectedTk = Array.from(document.querySelectorAll('[data-tingkat-option]:checked'))
+                    .map(c => c.value);
+
                 if (!selectedTk.length) {
+                    e.preventDefault();
                     notify('Pilih minimal satu tingkat kelas.');
                     return;
                 }
-                const idVal = document.getElementById('f-id').value;
-                const payload = {
-                    kode: document.getElementById('f-kode').value.trim().toUpperCase(),
-                    nama: document.getElementById('f-nama').value.trim(),
-                    tingkat: selectedTk.join(', '),
-                    status: document.getElementById('f-status').value,
-                };
-                if (!payload.kode || !payload.nama) {
-                    notify('Kode dan nama mata pelajaran wajib diisi.');
-                    return;
-                }
-                const duplicateKode = mapelList.some(item =>
-                    String(item.kode).toUpperCase() === payload.kode &&
-                    item.id !== Number(idVal || 0)
-                );
-                if (duplicateKode) {
-                    notify('Kode mata pelajaran sudah digunakan.');
-                    document.getElementById('f-kode').focus();
-                    return;
-                }
 
-                if (idVal) {
-                    const idx = mapelList.findIndex(i => i.id === Number(idVal));
-                    if (idx !== -1) mapelList[idx] = { ...mapelList[idx], ...payload };
-                    notify('Simulasi: mata pelajaran berhasil diperbarui.');
-                } else {
-                    mapelList.push({ id: nextId++, ...payload });
-                    notify('Simulasi: mata pelajaran baru berhasil ditambahkan.');
-                }
-                renderTable();
-                closeModal('form-modal');
+                document.getElementById('f-tingkat').value = selectedTk.join(', ');
+                document.getElementById('f-kode').value = document.getElementById('f-kode').value.trim().toUpperCase();
+                document.getElementById('f-nama').value = document.getElementById('f-nama').value.trim();
             });
 
-            [searchInput, statusSelect].forEach(el => {
+            [searchInput, statusSelect, tingkatSelect].forEach(el => {
                 if (!el) return;
                 el.addEventListener('input', () => { currentPage = 1; renderTable(); });
                 el.addEventListener('change', () => { currentPage = 1; renderTable(); });
@@ -481,6 +510,7 @@
             resetBtn?.addEventListener('click', () => {
                 if (searchInput) searchInput.value = '';
                 if (statusSelect) statusSelect.value = '';
+                if (tingkatSelect) tingkatSelect.value = '';
                 currentPage = 1;
                 renderTable();
             });
@@ -489,5 +519,6 @@
             document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('detail-modal'); closeModal('form-modal'); } });
             renderTable();
         })();
+
     </script>
 @endpush
