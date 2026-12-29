@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DataGuruController;
 use App\Http\Controllers\Admin\DataSiswaController;
 use App\Http\Controllers\Admin\DataKelasController;
 use App\Http\Controllers\Admin\DataMataPelajaranController;
+use App\Http\Controllers\Admin\PeriodeAkademikController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -43,6 +44,7 @@ Route::middleware(['auth', 'role:Admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
@@ -59,15 +61,30 @@ Route::middleware(['auth', 'role:Admin'])
             return view('admin.pengajuan-izin');
         })->name('pengajuan-izin');
 
-        Route::get('/data-guru', [DataGuruController::class, 'index'])->name('data-guru');
-        Route::post('/data-guru', [DataGuruController::class, 'store'])->name('data-guru.store');
-        Route::put('/data-guru/{guru}', [DataGuruController::class, 'update'])->name('data-guru.update');
-        Route::delete('/data-guru/{guru}', [DataGuruController::class, 'destroy'])->name('data-guru.destroy');
+        // Data Guru
+        Route::get('/data-guru', [DataGuruController::class, 'index'])
+            ->name('data-guru');
 
-        Route::get('/data-siswa', [DataSiswaController::class, 'index'])->name('data-siswa');
-        Route::post('/data-siswa', [DataSiswaController::class, 'store'])->name('data-siswa.store');
-        Route::put('/data-siswa/{siswa}', [DataSiswaController::class, 'update'])->name('data-siswa.update');
+        Route::post('/data-guru', [DataGuruController::class, 'store'])
+            ->name('data-guru.store');
 
+        Route::put('/data-guru/{guru}', [DataGuruController::class, 'update'])
+            ->name('data-guru.update');
+
+        Route::delete('/data-guru/{guru}', [DataGuruController::class, 'destroy'])
+            ->name('data-guru.destroy');
+
+        // Data Siswa
+        Route::get('/data-siswa', [DataSiswaController::class, 'index'])
+            ->name('data-siswa');
+
+        Route::post('/data-siswa', [DataSiswaController::class, 'store'])
+            ->name('data-siswa.store');
+
+        Route::put('/data-siswa/{siswa}', [DataSiswaController::class, 'update'])
+            ->name('data-siswa.update');
+
+        // Data Kelas
         Route::get('/data-kelas', [DataKelasController::class, 'index'])
             ->name('data-kelas');
 
@@ -77,6 +94,7 @@ Route::middleware(['auth', 'role:Admin'])
         Route::put('/data-kelas/{kelas}', [DataKelasController::class, 'update'])
             ->name('data-kelas.update');
 
+        // Data Mata Pelajaran
         Route::get('/mata-pelajaran', [DataMataPelajaranController::class, 'index'])
             ->name('mata-pelajaran');
 
@@ -86,21 +104,41 @@ Route::middleware(['auth', 'role:Admin'])
         Route::put('/mata-pelajaran/{mapel}', [DataMataPelajaranController::class, 'update'])
             ->name('mata-pelajaran.update');
 
-        Route::get('/periode-akademik', function () {
-            return view('admin.periode-akademik');
-        })->name('periode-akademik');
+        // Periode Akademik
+        Route::get('/periode-akademik', [PeriodeAkademikController::class, 'index'])
+            ->name('periode-akademik');
 
+        Route::post('/periode-akademik', [PeriodeAkademikController::class, 'store'])
+            ->name('periode-akademik.store');
+
+        Route::put('/periode-akademik/{periode}', [PeriodeAkademikController::class, 'update'])
+            ->name('periode-akademik.update');
+
+        Route::patch('/periode-akademik/{periode}/aktifkan', [PeriodeAkademikController::class, 'activate'])
+            ->name('periode-akademik.activate');
+
+        Route::delete('/periode-akademik/{periode}', [PeriodeAkademikController::class, 'destroy'])
+            ->name('periode-akademik.destroy');
+
+        // Jadwal Pelajaran
         Route::get('/jadwal-pelajaran', function () {
             return view('admin.jadwal-pelajaran');
         })->name('jadwal-pelajaran');
 
+        // QR Code Kelas
         Route::get('/qr-code-kelas', function () {
             return view('admin.qr-code-kelas');
         })->name('qr-code-kelas');
 
-        Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
-        Route::put('/pengaturan/profil', [PengaturanController::class, 'updateProfil'])->name('pengaturan.profil');
-        Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
+        // Pengaturan
+        Route::get('/pengaturan', [PengaturanController::class, 'index'])
+            ->name('pengaturan');
+
+        Route::put('/pengaturan/profil', [PengaturanController::class, 'updateProfil'])
+            ->name('pengaturan.profil');
+
+        Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])
+            ->name('pengaturan.password');
     });
 
 // Halaman Guru
@@ -108,6 +146,7 @@ Route::middleware(['auth', 'role:Guru'])
     ->prefix('guru')
     ->name('guru.')
     ->group(function () {
+
         Route::get('/dashboard', function () {
             return view('guru.dashboard');
         })->name('dashboard');
@@ -136,7 +175,7 @@ Route::middleware(['auth', 'role:Guru'])
             return view('guru.catatan-evaluasi');
         })->name('catatan-evaluasi');
 
-        // Profil dan keamanan akun Guru berada dalam satu halaman Pengaturan.
+        // Pengaturan Guru
         Route::get('/pengaturan', function () {
             return view('guru.pengaturan');
         })->name('pengaturan');
@@ -160,6 +199,7 @@ Route::middleware(['auth', 'role:Guru Piket'])
     ->prefix('guru-piket')
     ->name('guru-piket.')
     ->group(function () {
+
         Route::get('/dashboard', function () {
             return view('guru-piket.dashboard');
         })->name('dashboard');
@@ -172,7 +212,7 @@ Route::middleware(['auth', 'role:Guru Piket'])
             return view('guru-piket.jadwal-kelas-terdampak');
         })->name('jadwal-kelas-terdampak');
 
-        // Profil dan keamanan akun Guru Piket berada dalam satu halaman Pengaturan.
+        // Pengaturan Guru Piket
         Route::get('/pengaturan', function () {
             return view('guru-piket.pengaturan');
         })->name('pengaturan');
@@ -196,6 +236,7 @@ Route::middleware(['auth', 'role:Guru', 'wali-kelas'])
     ->prefix('wali-kelas')
     ->name('wali-kelas.')
     ->group(function () {
+
         Route::get('/dashboard', function () {
             return view('wali-kelas.dashboard');
         })->name('dashboard');
@@ -208,7 +249,7 @@ Route::middleware(['auth', 'role:Guru', 'wali-kelas'])
             return view('wali-kelas.jurnal-kelas');
         })->name('jurnal-kelas');
 
-        // Profil dan keamanan akun Wali Kelas berada dalam satu halaman Pengaturan.
+        // Pengaturan Wali Kelas
         Route::get('/pengaturan', function () {
             return view('wali-kelas.pengaturan');
         })->name('pengaturan');

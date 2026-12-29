@@ -66,21 +66,33 @@
 
 @section('content')
     @php
-        $periodeList = $periodeList ?? [
-            ['id' => 1, 'tahun_ajaran' => '2025/2026', 'semester' => 'Ganjil', 'mulai_iso' => '2025-07-14', 'selesai_iso' => '2025-12-20', 'mulai_label' => '14 Juli 2025', 'selesai_label' => '20 Desember 2025', 'status' => 'Tidak Aktif'],
-            ['id' => 2, 'tahun_ajaran' => '2025/2026', 'semester' => 'Genap', 'mulai_iso' => '2026-01-05', 'selesai_iso' => '2026-06-20', 'mulai_label' => '5 Januari 2026', 'selesai_label' => '20 Juni 2026', 'status' => 'Tidak Aktif'],
-            ['id' => 3, 'tahun_ajaran' => '2026/2027', 'semester' => 'Ganjil', 'mulai_iso' => '2026-07-13', 'selesai_iso' => '2026-12-19', 'mulai_label' => '13 Juli 2026', 'selesai_label' => '19 Desember 2026', 'status' => 'Aktif'],
-            ['id' => 4, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap', 'mulai_iso' => '2027-01-04', 'selesai_iso' => '2027-06-19', 'mulai_label' => '4 Januari 2027', 'selesai_label' => '19 Juni 2027', 'status' => 'Tidak Aktif'],
-        ];
         $aktif = collect($periodeList)->firstWhere('status', 'Aktif');
     @endphp
+
+    @if (session('success'))
+        <div class="alert alert--success" role="alert">{{ session('success') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert--danger" role="alert">{{ session('error') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert--danger" role="alert">
+            <strong>Periksa kembali data yang dimasukkan:</strong>
+            <ul style="margin: 6px 0 0 18px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <section class="page-header">
         <div>
             <h1 class="page-title">Periode Akademik</h1>
             <p class="page-subtitle">Kelola tahun ajaran dan semester yang digunakan dalam sistem Jurnal Mengajar.</p>
         </div>
-
         <span class="info-chip">
             <span class="info-chip__dot" aria-hidden="true"></span>
             <span id="active-periode-chip">Periode Aktif: {{ $aktif ? $aktif['tahun_ajaran'] . ' — ' . $aktif['semester'] : 'Belum diatur' }}</span>
@@ -93,7 +105,6 @@
                 <h2 id="daftar-periode-heading" class="card-title">Daftar Periode Akademik</h2>
                 <span class="count-label" id="pa-count">Menampilkan {{ count($periodeList) }} periode</span>
             </div>
-
             <div class="card-actions">
                 <button type="button" class="btn btn--outline-primary" id="pa-export">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -119,19 +130,16 @@
                 </svg>
                 <input id="pa-search" type="search" class="control control--search" placeholder="Cari tahun ajaran atau semester">
             </div>
-
             <select id="pa-semester" class="control" aria-label="Filter semester">
                 <option value="">Semua Semester</option>
                 <option value="Ganjil">Ganjil</option>
                 <option value="Genap">Genap</option>
             </select>
-
             <select id="pa-status" class="control" aria-label="Filter status periode">
                 <option value="">Semua Status</option>
                 <option value="Aktif">Aktif</option>
                 <option value="Tidak Aktif">Tidak Aktif</option>
             </select>
-
             <button type="button" id="pa-reset" class="btn btn--outline" style="height: 40px;">Reset Filter</button>
         </div>
 
@@ -149,7 +157,7 @@
                     </tr>
                 </thead>
                 <tbody id="pa-tbody">
-                    @foreach ($periodeList as $idx => $p)
+                    @forelse ($periodeList as $idx => $p)
                         <tr data-id="{{ $p['id'] }}">
                             <td>{{ $idx + 1 }}</td>
                             <td class="cell-strong">{{ $p['tahun_ajaran'] }}</td>
@@ -163,11 +171,14 @@
                                     <button type="button" class="btn btn--soft btn--sm" data-edit="{{ $p['id'] }}">Edit</button>
                                     @if ($p['status'] !== 'Aktif')
                                         <button type="button" class="btn btn--primary btn--sm" data-activate="{{ $p['id'] }}">Aktifkan</button>
+                                        <button type="button" class="btn btn--outline btn--sm" data-delete="{{ $p['id'] }}">Hapus</button>
                                     @endif
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr class="empty-row"><td colspan="7">Belum ada data periode akademik.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -178,11 +189,7 @@
                 <span class="page-size__box">10</span>
                 <span id="pa-footer-total">dari {{ count($periodeList) }} periode</span>
             </div>
-            <div class="pagination" aria-label="Navigasi halaman">
-                <button type="button" class="page-btn" data-soon="Halaman sebelumnya">Sebelumnya</button>
-                <button type="button" class="page-btn page-btn--active">1</button>
-                <button type="button" class="page-btn" data-soon="Halaman berikutnya">Berikutnya</button>
-            </div>
+            <div class="pagination" aria-label="Navigasi halaman"></div>
         </div>
     </section>
 
@@ -220,28 +227,29 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 </button>
             </div>
-            <form id="periode-form">
+            <form id="periode-form" method="POST" action="{{ route('admin.periode-akademik.store') }}">
+                @csrf
+                <input type="hidden" name="_method" id="f-method" value="POST">
                 <div class="modal__body">
-                    <input type="hidden" id="f-id" value="">
                     <div class="form-grid">
                         <div class="form-field">
                             <label for="f-ta" class="form-label">Tahun Ajaran</label>
-                            <input id="f-ta" type="text" class="control" placeholder="Contoh: 2027/2028" required>
+                            <input id="f-ta" name="tahun_ajaran" type="text" class="control" placeholder="Contoh: 2027/2028" pattern="[0-9]{4}/[0-9]{4}" required>
                         </div>
                         <div class="form-field">
                             <label for="f-sem" class="form-label">Semester</label>
-                            <select id="f-sem" class="control">
+                            <select id="f-sem" name="semester" class="control" required>
                                 <option value="Ganjil">Ganjil</option>
                                 <option value="Genap">Genap</option>
                             </select>
                         </div>
                         <div class="form-field">
                             <label for="f-mulai" class="form-label">Tanggal Mulai</label>
-                            <input id="f-mulai" type="date" class="control" required>
+                            <input id="f-mulai" name="tanggal_mulai" type="date" class="control" required>
                         </div>
                         <div class="form-field">
                             <label for="f-selesai" class="form-label">Tanggal Selesai</label>
-                            <input id="f-selesai" type="date" class="control" required>
+                            <input id="f-selesai" name="tanggal_selesai" type="date" class="control" required>
                         </div>
                     </div>
                 </div>
@@ -267,7 +275,36 @@
             </div>
             <div class="modal__foot">
                 <button type="button" class="btn btn--outline" data-close-modal="activate-modal">Batal</button>
-                <button type="button" class="btn btn--primary" id="act-confirm">Ya, Aktifkan</button>
+                <form id="activate-form" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn--primary">Ya, Aktifkan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Konfirmasi Hapus --}}
+    <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <div class="modal">
+            <div class="modal__head">
+                <h3 id="delete-title" class="modal__title">Hapus Periode Akademik?</h3>
+                <button type="button" class="modal__close" data-close-modal="delete-modal" aria-label="Tutup">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal__body">
+                <p id="delete-desc" style="font-size: 13.5px; line-height: 1.55; color: var(--color-neutral-800);">
+                    Data periode yang dihapus tidak dapat dikembalikan.
+                </p>
+            </div>
+            <div class="modal__foot">
+                <button type="button" class="btn btn--outline" data-close-modal="delete-modal">Batal</button>
+                <form id="delete-form" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn--primary">Ya, Hapus</button>
+                </form>
             </div>
         </div>
     </div>
@@ -277,26 +314,9 @@
     <script>
         (function () {
             const periodeList = @json($periodeList);
-            let nextId = periodeList.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
             let activeDetailId = null;
-            let pendingActivateId = null;
             const pageSize = 10;
             let currentPage = 1;
-
-            const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-            function formatIndoDate(iso) {
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
-                const [year, month, day] = iso.split('-').map(Number);
-                if (month < 1 || month > 12 || day < 1 || day > 31) return '';
-                const date = new Date(year, month - 1, day);
-                if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
-                return day + ' ' + bulan[month - 1] + ' ' + year;
-            }
-
-            function notify(message) {
-                if (typeof window.showToast === 'function') window.showToast(message);
-                else window.alert(message);
-            }
 
             const searchInput = document.getElementById('pa-search');
             const semSelect = document.getElementById('pa-semester');
@@ -308,228 +328,315 @@
             const footerTotal = document.getElementById('pa-footer-total');
             const pagination = document.querySelector('.pagination');
 
+            function closeModal(id) {
+                document.getElementById(id)?.classList.remove('is-open');
+            }
+
             function makeBadge(status) {
                 const span = document.createElement('span');
                 span.className = 'status-badge ' + (status === 'Aktif' ? 'badge--success' : 'badge--neutral');
-                const dot = document.createElement('span'); dot.className = 'status-badge__dot';
-                const text = document.createElement('span'); text.textContent = status;
-                span.append(dot, text);
+                const dot = document.createElement('span');
+                dot.className = 'status-badge__dot';
+                const label = document.createElement('span');
+                label.textContent = status;
+                span.append(dot, label);
                 return span;
             }
 
-            function renderTable() {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const sem = semSelect?.value || '';
-                const status = statusSelect?.value || '';
-                const filtered = periodeList.filter(p => {
-                    const hay = (String(p.tahun_ajaran || '') + ' ' + String(p.semester || '')).toLowerCase();
-                    return (!q || hay.includes(q)) && (!sem || p.semester === sem) && (!status || p.status === status);
-                });
-
-                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-                currentPage = Math.min(Math.max(1, currentPage), totalPages);
-                const pageItems = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-                if (tbody) {
-                    tbody.innerHTML = '';
-                    if (!pageItems.length) {
-                        const tr = document.createElement('tr'); tr.className = 'empty-row';
-                        const td = document.createElement('td'); td.colSpan = 7;
-                        td.textContent = 'Tidak ada periode akademik yang sesuai dengan pencarian atau filter.';
-                        tr.appendChild(td); tbody.appendChild(tr);
-                    } else {
-                        pageItems.forEach((p, idx) => {
-                            const tr = document.createElement('tr'); tr.dataset.id = p.id;
-                            const tdNo = document.createElement('td'); tdNo.textContent = (currentPage - 1) * pageSize + idx + 1;
-                            const tdTa = document.createElement('td'); tdTa.className = 'cell-strong'; tdTa.textContent = p.tahun_ajaran;
-                            const tdSem = document.createElement('td'); tdSem.className = p.status === 'Aktif' ? 'cell-strong' : ''; tdSem.textContent = p.semester;
-                            const tdM = document.createElement('td'); tdM.textContent = p.mulai_label;
-                            const tdS = document.createElement('td'); tdS.textContent = p.selesai_label;
-                            const tdSt = document.createElement('td'); tdSt.appendChild(makeBadge(p.status));
-                            const tdAksi = document.createElement('td'); tdAksi.className = 'td-right';
-                            const wrap = document.createElement('div'); wrap.className = 'row-actions';
-                            const bDet = document.createElement('button'); bDet.type = 'button'; bDet.className = 'btn btn--outline btn--sm'; bDet.textContent = 'Lihat Detail';
-                            bDet.addEventListener('click', () => openDetail(p.id));
-                            const bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'btn btn--soft btn--sm'; bEdit.textContent = 'Edit';
-                            bEdit.addEventListener('click', () => openForm(p.id));
-                            wrap.append(bDet, bEdit);
-                            if (p.status !== 'Aktif') {
-                                const bAct = document.createElement('button'); bAct.type = 'button'; bAct.className = 'btn btn--primary btn--sm'; bAct.textContent = 'Aktifkan';
-                                bAct.addEventListener('click', () => openActivate(p.id));
-                                wrap.appendChild(bAct);
-                            }
-                            tdAksi.appendChild(wrap);
-                            tr.append(tdNo, tdTa, tdSem, tdM, tdS, tdSt, tdAksi);
-                            tbody.appendChild(tr);
-                        });
-                    }
-                }
-
-                const aktif = periodeList.find(p => p.status === 'Aktif');
-                if (activeChip) activeChip.textContent = aktif ? 'Periode Aktif: ' + aktif.tahun_ajaran + ' — ' + aktif.semester : 'Periode Aktif: Belum diatur';
-                if (countLabel) countLabel.textContent = 'Menampilkan ' + filtered.length + ' periode';
-                if (footerTotal) footerTotal.textContent = 'dari ' + filtered.length + ' periode';
-                if (pagination) {
-                    pagination.innerHTML = '';
-                    const addPageButton = (label, page, disabled, active = false) => {
-                        const button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'page-btn' + (active ? ' page-btn--active' : '');
-                        button.textContent = label;
-                        button.disabled = disabled;
-                        if (disabled) button.setAttribute('aria-disabled', 'true');
-                        button.addEventListener('click', () => { currentPage = page; renderTable(); });
-                        pagination.appendChild(button);
-                    };
-                    addPageButton('Sebelumnya', currentPage - 1, currentPage === 1);
-                    for (let page = 1; page <= totalPages; page++) addPageButton(String(page), page, false, page === currentPage);
-                    addPageButton('Berikutnya', currentPage + 1, currentPage === totalPages);
-                }
-            }
-
-            function closeModal(id) { document.getElementById(id)?.classList.remove('is-open'); }
-
             function openDetail(id) {
-                const p = periodeList.find(i => Number(i.id) === Number(id)); if (!p) return;
+                const p = periodeList.find(item => Number(item.id) === Number(id));
+                if (!p) return;
+
                 activeDetailId = id;
                 document.getElementById('md-ta').textContent = p.tahun_ajaran;
                 document.getElementById('md-sem').textContent = p.semester;
                 document.getElementById('md-mulai').textContent = p.mulai_label;
                 document.getElementById('md-selesai').textContent = p.selesai_label;
-                const st = document.getElementById('md-status'); st.innerHTML = ''; st.appendChild(makeBadge(p.status));
+
+                const status = document.getElementById('md-status');
+                status.innerHTML = '';
+                status.appendChild(makeBadge(p.status));
+
                 document.getElementById('detail-modal').classList.add('is-open');
             }
 
-            function openForm(id) {
-                const isEdit = Boolean(id);
-                document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Periode Akademik' : 'Tambah Periode Akademik';
-                document.getElementById('f-submit-btn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan';
+            function openForm(id = null) {
+                const form = document.getElementById('periode-form');
+                const isEdit = id !== null;
+                const p = isEdit
+                    ? periodeList.find(item => Number(item.id) === Number(id))
+                    : null;
+
+                if (isEdit && !p) return;
+
+                form.reset();
+                document.getElementById('form-modal-title').textContent =
+                    isEdit ? 'Edit Periode Akademik' : 'Tambah Periode Akademik';
+                document.getElementById('f-submit-btn').textContent =
+                    isEdit ? 'Simpan Perubahan' : 'Simpan';
+
                 if (isEdit) {
-                    const p = periodeList.find(i => Number(i.id) === Number(id)); if (!p) return;
-                    document.getElementById('f-id').value = p.id;
+                    form.action = @json(url('/admin/periode-akademik')) + '/' + encodeURIComponent(p.id);
+                    document.getElementById('f-method').value = 'PUT';
                     document.getElementById('f-ta').value = p.tahun_ajaran;
                     document.getElementById('f-sem').value = p.semester;
                     document.getElementById('f-mulai').value = p.mulai_iso;
                     document.getElementById('f-selesai').value = p.selesai_iso;
                 } else {
-                    document.getElementById('periode-form').reset();
-                    document.getElementById('f-id').value = '';
+                    form.action = @json(route('admin.periode-akademik.store'));
+                    document.getElementById('f-method').value = 'POST';
                 }
+
                 document.getElementById('form-modal').classList.add('is-open');
             }
 
             function openActivate(id) {
-                const p = periodeList.find(i => Number(i.id) === Number(id)); if (!p) return;
-                pendingActivateId = id;
-                document.getElementById('act-desc').textContent = 'Periode ' + p.tahun_ajaran + ' — ' + p.semester + ' akan dijadikan periode aktif. Periode yang sedang aktif sebelumnya akan otomatis menjadi Tidak Aktif.';
+                const p = periodeList.find(item => Number(item.id) === Number(id));
+                if (!p) return;
+
+                document.getElementById('act-desc').textContent =
+                    'Periode ' + p.tahun_ajaran + ' — ' + p.semester +
+                    ' akan dijadikan periode aktif. Periode yang sedang aktif sebelumnya akan otomatis menjadi Tidak Aktif.';
+
+                document.getElementById('activate-form').action =
+                    @json(url('/admin/periode-akademik')) + '/' +
+                    encodeURIComponent(p.id) + '/aktifkan';
+
                 document.getElementById('activate-modal').classList.add('is-open');
             }
 
-            document.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => openDetail(Number(btn.dataset.detail))));
-            document.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openForm(Number(btn.dataset.edit))));
-            document.querySelectorAll('[data-activate]').forEach(btn => btn.addEventListener('click', () => openActivate(Number(btn.dataset.activate))));
-            document.getElementById('btn-tambah-periode')?.addEventListener('click', () => openForm(null));
-            document.getElementById('md-edit-btn')?.addEventListener('click', () => { closeModal('detail-modal'); if (activeDetailId) openForm(activeDetailId); });
+            function openDelete(id) {
+                const p = periodeList.find(item => Number(item.id) === Number(id));
+                if (!p) return;
 
-            document.getElementById('act-confirm')?.addEventListener('click', () => {
-                if (pendingActivateId === null) return;
-                const chosen = periodeList.find(p => Number(p.id) === Number(pendingActivateId));
-                if (!chosen) { pendingActivateId = null; closeModal('activate-modal'); return; }
-                periodeList.forEach(p => { p.status = (Number(p.id) === Number(pendingActivateId)) ? 'Aktif' : 'Tidak Aktif'; });
-                pendingActivateId = null;
-                closeModal('activate-modal');
-                currentPage = 1;
-                renderTable();
-                notify('Periode ' + chosen.tahun_ajaran + ' — ' + chosen.semester + ' diaktifkan pada tampilan.');
-            });
+                document.getElementById('delete-desc').textContent =
+                    'Apakah kamu yakin ingin menghapus periode ' + p.tahun_ajaran +
+                    ' — ' + p.semester + '? Data yang sudah dihapus tidak dapat dikembalikan.';
 
-            document.getElementById('periode-form')?.addEventListener('submit', function (e) {
-                e.preventDefault();
-                const idVal = document.getElementById('f-id').value;
-                const tahunAjaran = document.getElementById('f-ta').value.trim();
-                const semester = document.getElementById('f-sem').value;
-                const mulaiIso = document.getElementById('f-mulai').value;
-                const selesaiIso = document.getElementById('f-selesai').value;
+                document.getElementById('delete-form').action =
+                    @json(url('/admin/periode-akademik')) + '/' + encodeURIComponent(p.id);
 
-                if (!/^\d{4}\/\d{4}$/.test(tahunAjaran)) {
-                    notify('Format tahun ajaran harus YYYY/YYYY, contoh 2027/2028.');
-                    return;
-                }
-                const [tahunAwal, tahunAkhir] = tahunAjaran.split('/').map(Number);
-                if (tahunAkhir !== tahunAwal + 1) {
-                    notify('Tahun ajaran harus berurutan, contoh 2027/2028.');
-                    return;
-                }
-                if (!mulaiIso || !selesaiIso || !formatIndoDate(mulaiIso) || !formatIndoDate(selesaiIso)) {
-                    notify('Tanggal mulai dan tanggal selesai harus valid.');
-                    return;
-                }
-                if (selesaiIso < mulaiIso) {
-                    notify('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
-                    return;
-                }
+                document.getElementById('delete-modal').classList.add('is-open');
+            }
 
-                const duplicate = periodeList.some(p =>
-                    p.id !== Number(idVal) &&
-                    p.tahun_ajaran.toLowerCase() === tahunAjaran.toLowerCase() &&
-                    p.semester === semester
-                );
-                if (duplicate) {
-                    notify('Periode untuk tahun ajaran dan semester tersebut sudah tersedia.');
-                    return;
-                }
+            function addActionButton(container, label, className, callback) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = className;
+                button.textContent = label;
+                button.addEventListener('click', callback);
+                container.appendChild(button);
+            }
 
-                const payload = {
-                    tahun_ajaran: tahunAjaran,
-                    semester,
-                    mulai_iso: mulaiIso,
-                    selesai_iso: selesaiIso,
-                    mulai_label: formatIndoDate(mulaiIso),
-                    selesai_label: formatIndoDate(selesaiIso),
-                };
-                if (idVal) {
-                    const idx = periodeList.findIndex(i => Number(i.id) === Number(idVal));
-                    if (idx === -1) { notify('Data periode tidak ditemukan.'); return; }
-                    periodeList[idx] = { ...periodeList[idx], ...payload };
-                    notify('Periode akademik berhasil diperbarui pada tampilan.');
-                } else {
-                    periodeList.push({ id: nextId++, ...payload, status: 'Tidak Aktif' });
-                    notify('Periode akademik baru berhasil ditambahkan pada tampilan.');
-                }
-                currentPage = 1;
-                renderTable();
-                closeModal('form-modal');
-            });
-
-
-            document.getElementById('pa-export')?.addEventListener('click', function () {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const sem = semSelect?.value || '';
+            function renderTable() {
+                const query = (searchInput?.value || '').trim().toLowerCase();
+                const semester = semSelect?.value || '';
                 const status = statusSelect?.value || '';
+
                 const filtered = periodeList.filter(p => {
-                    const hay = (p.tahun_ajaran + ' ' + p.semester).toLowerCase();
-                    return (!q || hay.includes(q)) &&
-                        (!sem || p.semester === sem) &&
+                    const haystack = (String(p.tahun_ajaran || '') + ' ' +
+                        String(p.semester || '')).toLowerCase();
+
+                    return (!query || haystack.includes(query)) &&
+                        (!semester || p.semester === semester) &&
+                        (!status || p.status === status);
+                });
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                currentPage = Math.min(Math.max(1, currentPage), totalPages);
+                const pageItems = filtered.slice(
+                    (currentPage - 1) * pageSize,
+                    currentPage * pageSize
+                );
+
+                tbody.innerHTML = '';
+
+                if (!pageItems.length) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'empty-row';
+                    const td = document.createElement('td');
+                    td.colSpan = 7;
+                    td.textContent = 'Tidak ada periode akademik yang sesuai dengan pencarian atau filter.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                } else {
+                    pageItems.forEach((p, index) => {
+                        const tr = document.createElement('tr');
+                        tr.dataset.id = p.id;
+
+                        const tdNo = document.createElement('td');
+                        tdNo.textContent = (currentPage - 1) * pageSize + index + 1;
+
+                        const tdYear = document.createElement('td');
+                        tdYear.className = 'cell-strong';
+                        tdYear.textContent = p.tahun_ajaran;
+
+                        const tdSemester = document.createElement('td');
+                        tdSemester.className = p.status === 'Aktif' ? 'cell-strong' : '';
+                        tdSemester.textContent = p.semester;
+
+                        const tdStart = document.createElement('td');
+                        tdStart.textContent = p.mulai_label;
+
+                        const tdEnd = document.createElement('td');
+                        tdEnd.textContent = p.selesai_label;
+
+                        const tdStatus = document.createElement('td');
+                        tdStatus.appendChild(makeBadge(p.status));
+
+                        const tdActions = document.createElement('td');
+                        tdActions.className = 'td-right';
+
+                        const actions = document.createElement('div');
+                        actions.className = 'row-actions';
+
+                        addActionButton(actions, 'Lihat Detail', 'btn btn--outline btn--sm',
+                            () => openDetail(p.id));
+
+                        addActionButton(actions, 'Edit', 'btn btn--soft btn--sm',
+                            () => openForm(p.id));
+
+                        if (p.status !== 'Aktif') {
+                            addActionButton(actions, 'Aktifkan', 'btn btn--primary btn--sm',
+                                () => openActivate(p.id));
+
+                            addActionButton(actions, 'Hapus', 'btn btn--outline btn--sm',
+                                () => openDelete(p.id));
+                        }
+
+                        tdActions.appendChild(actions);
+                        tr.append(tdNo, tdYear, tdSemester, tdStart, tdEnd, tdStatus, tdActions);
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                const active = periodeList.find(p => p.status === 'Aktif');
+                activeChip.textContent = active
+                    ? 'Periode Aktif: ' + active.tahun_ajaran + ' — ' + active.semester
+                    : 'Periode Aktif: Belum diatur';
+
+                countLabel.textContent = 'Menampilkan ' + filtered.length + ' periode';
+                footerTotal.textContent = 'dari ' + filtered.length + ' periode';
+
+                pagination.innerHTML = '';
+
+                const addPageButton = (label, page, disabled, active = false) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'page-btn' + (active ? ' page-btn--active' : '');
+                    button.textContent = label;
+                    button.disabled = disabled;
+                    if (disabled) button.setAttribute('aria-disabled', 'true');
+                    button.addEventListener('click', () => {
+                        currentPage = page;
+                        renderTable();
+                    });
+                    pagination.appendChild(button);
+                };
+
+                addPageButton('Sebelumnya', currentPage - 1, currentPage === 1);
+                for (let page = 1; page <= totalPages; page++) {
+                    addPageButton(String(page), page, false, page === currentPage);
+                }
+                addPageButton('Berikutnya', currentPage + 1, currentPage === totalPages);
+            }
+
+            document.getElementById('btn-tambah-periode')
+                ?.addEventListener('click', () => openForm());
+
+            document.getElementById('md-edit-btn')
+                ?.addEventListener('click', () => {
+                    closeModal('detail-modal');
+                    if (activeDetailId !== null) openForm(activeDetailId);
+                });
+
+            document.querySelectorAll('[data-detail]').forEach(button =>
+                button.addEventListener('click', () => openDetail(Number(button.dataset.detail)))
+            );
+
+            document.querySelectorAll('[data-edit]').forEach(button =>
+                button.addEventListener('click', () => openForm(Number(button.dataset.edit)))
+            );
+
+            document.querySelectorAll('[data-activate]').forEach(button =>
+                button.addEventListener('click', () => openActivate(Number(button.dataset.activate)))
+            );
+
+            document.querySelectorAll('[data-delete]').forEach(button =>
+                button.addEventListener('click', () => openDelete(Number(button.dataset.delete)))
+            );
+
+            [searchInput, semSelect, statusSelect].forEach(element => {
+                if (!element) return;
+                element.addEventListener('input', () => {
+                    currentPage = 1;
+                    renderTable();
+                });
+                element.addEventListener('change', () => {
+                    currentPage = 1;
+                    renderTable();
+                });
+            });
+
+            resetBtn?.addEventListener('click', () => {
+                searchInput.value = '';
+                semSelect.value = '';
+                statusSelect.value = '';
+                currentPage = 1;
+                renderTable();
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach(button =>
+                button.addEventListener('click', () => closeModal(button.dataset.closeModal))
+            );
+
+            ['detail-modal', 'form-modal', 'activate-modal', 'delete-modal'].forEach(id => {
+                const modal = document.getElementById(id);
+                modal?.addEventListener('click', event => {
+                    if (event.target === modal) closeModal(id);
+                });
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    ['detail-modal', 'form-modal', 'activate-modal', 'delete-modal']
+                        .forEach(closeModal);
+                }
+            });
+
+            // Export mengikuti data yang sedang tampil setelah pencarian dan filter.
+            document.getElementById('pa-export')?.addEventListener('click', function () {
+                const query = (searchInput?.value || '').trim().toLowerCase();
+                const semester = semSelect?.value || '';
+                const status = statusSelect?.value || '';
+
+                const filtered = periodeList.filter(p => {
+                    const haystack = (p.tahun_ajaran + ' ' + p.semester).toLowerCase();
+                    return (!query || haystack.includes(query)) &&
+                        (!semester || p.semester === semester) &&
                         (!status || p.status === status);
                 });
 
                 if (!filtered.length) {
-                    notify('Tidak ada data periode untuk diekspor.');
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Tidak ada data periode untuk diekspor.');
+                    } else {
+                        window.alert('Tidak ada data periode untuk diekspor.');
+                    }
                     return;
                 }
+
                 const rows = [
                     ['Tahun Ajaran', 'Semester', 'Tanggal Mulai', 'Tanggal Selesai', 'Status'],
                     ...filtered.map(p => [
-                        p.tahun_ajaran,
-                        p.semester,
-                        p.mulai_label,
-                        p.selesai_label,
-                        p.status
+                        p.tahun_ajaran, p.semester, p.mulai_label, p.selesai_label, p.status
                     ])
                 ];
+
                 const csv = '\uFEFF' + rows.map(row =>
                     row.map(value => '"' + String(value ?? '').replace(/"/g, '""') + '"').join(',')
                 ).join('\r\n');
+
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
@@ -539,14 +646,8 @@
                 link.click();
                 link.remove();
                 window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-                notify('Data periode akademik berhasil diekspor.');
             });
 
-            [searchInput, semSelect, statusSelect].forEach(el => { if (!el) return; el.addEventListener('input', () => { currentPage = 1; renderTable(); }); el.addEventListener('change', () => { currentPage = 1; renderTable(); }); });
-            resetBtn?.addEventListener('click', () => { if (searchInput) searchInput.value = ''; if (semSelect) semSelect.value = ''; if (statusSelect) statusSelect.value = ''; currentPage = 1; renderTable(); });
-            document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
-            ['detail-modal', 'form-modal', 'activate-modal'].forEach(id => { const m = document.getElementById(id); m?.addEventListener('click', e => { if (e.target === m) closeModal(id); }); });
-            document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('detail-modal'); closeModal('form-modal'); closeModal('activate-modal'); } });
             renderTable();
         })();
     </script>
