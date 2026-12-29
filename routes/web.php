@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DataSiswaController;
 use App\Http\Controllers\Admin\DataKelasController;
 use App\Http\Controllers\Admin\DataMataPelajaranController;
 use App\Http\Controllers\Admin\PeriodeAkademikController;
+use App\Http\Controllers\Admin\JadwalPelajaranController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -121,9 +122,17 @@ Route::middleware(['auth', 'role:Admin'])
             ->name('periode-akademik.destroy');
 
         // Jadwal Pelajaran
-        Route::get('/jadwal-pelajaran', function () {
-            return view('admin.jadwal-pelajaran');
-        })->name('jadwal-pelajaran');
+        Route::get('/jadwal-pelajaran', [JadwalPelajaranController::class, 'index'])
+            ->name('jadwal-pelajaran');
+
+        Route::post('/jadwal-pelajaran', [JadwalPelajaranController::class, 'store'])
+            ->name('jadwal-pelajaran.store');
+
+        Route::put('/jadwal-pelajaran/{jadwal}', [JadwalPelajaranController::class, 'update'])
+            ->name('jadwal-pelajaran.update');
+
+        Route::delete('/jadwal-pelajaran/{jadwal}', [JadwalPelajaranController::class, 'destroy'])
+            ->name('jadwal-pelajaran.destroy');
 
         // QR Code Kelas
         Route::get('/qr-code-kelas', function () {
